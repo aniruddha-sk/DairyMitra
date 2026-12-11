@@ -32,6 +32,7 @@ os.environ.setdefault("DAIRYMITR_ENV", "test")
 os.environ.setdefault("SECRET_KEY", "t" * 64)
 os.environ["SESSION_COOKIE_SECURE"] = "0"
 os.environ["LOG_TO_STDOUT"] = "0"
+os.environ["ASSISTANT_LLM_PROVIDER"] = "none"   # the assistant tests inject fake providers
 os.environ["AUDIT_LOG_FILE"] = str(ROOT / "tests" / ".test-audit.log")
 os.environ["DAIRYMITR_ADMIN_EMAILS"] = "platform-admin@test.local"
 for k in ("BREVO_API_KEY", "TWILIO_ACCOUNT_SID", "GEMINI_API_KEY"):
@@ -123,7 +124,7 @@ def _clean_tables(request):
               "vendors", "staff", "users", "dm_audit_log", "dm_challenges",
               "dm_rate_limits", "customer_notifications", "bank_settings",
               "dp_trials", "dp_payment_attempts", "dp_subscriptions", "dp_payment_orders",
-              "dp_webhook_events", "dp_reminders"):
+              "dp_webhook_events", "dp_reminders", "ai_question_log"):
         cur.execute(f"DELETE FROM {t}")
     cur.execute("SET FOREIGN_KEY_CHECKS = 1")
     conn.close()

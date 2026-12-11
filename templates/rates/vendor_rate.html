@@ -2,36 +2,55 @@
 
 {% block content %}
 
+<style>
+.rate-vendor-picker{border:1px solid var(--border,#d1d5db);border-radius:10px;padding:10px}
+.rate-vendor-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.rate-vendor-tools .form-input{flex:1 1 180px;min-width:0}
+.rate-vendor-list{max-height:260px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px}
+.rate-vendor-list label{display:flex;gap:8px;align-items:center;padding:4px 2px;cursor:pointer}
+.rate-vendor-count{font-weight:600;font-size:.9rem}
+</style>
+
 <!-- ==========================================================
-     ADD VENDOR SPECIAL RATE
+     ADD VENDOR SPECIAL RATE (one or many customers)
      ========================================================== -->
 
 <div class="section">
 
     <h2 class="page-title">{{ _('Vendor Special Milk Rate') }}</h2>
 
-    <form method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    {% if mode == 'fat_snf' %}
+    <p class="mb-4">{{ _('FAT/SNF पद्धत: निवडलेल्या ग्राहकांना हा निश्चित दर FAT/SNF न पाहता लागू होतो. प्रभावी तारखेपासूनच्या नोंदी या दराने पुन्हा मोजल्या जातात.') }}</p>
+    {% endif %}
+
+    <form method="POST" id="vendorRateForm">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-        <!-- Vendor -->
-        <div>
-            <label class="form-label">{{ _('Vendor') }}</label>
+        <!-- Customers (multi-select) -->
+        <div class="mb-4">
+            <label class="form-label">{{ _('ग्राहक निवडा') }}</label>
 
-            <select name="vendor_id"
-                    class="form-select"
-                    required>
+            <div class="rate-vendor-picker">
+                <div class="rate-vendor-tools">
+                    <input type="search" id="vendorSearch" class="form-input"
+                           placeholder="{{ _('ग्राहक शोधा (नाव किंवा कोड)') }}" autocomplete="off">
+                    <button type="button" class="btn btn-secondary btn-sm" id="selectAllVendors">{{ _('सर्व निवडा') }}</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="clearVendors">{{ _('निवड रद्द करा') }}</button>
+                    <span class="rate-vendor-count" id="vendorCount"></span>
+                </div>
 
-                {% for v in vendors %}
-
-                <option value="{{ v.vendor_id }}">
-                    {{ v.vendor_id }} - {{ v.name }}
-                </option>
-
-                {% endfor %}
-
-            </select>
+                <div class="rate-vendor-list" id="vendorList">
+                    {% for v in vendors %}
+                    <label data-search="{{ v.vendor_id }} {{ v.name|lower }}">
+                        <input type="checkbox" name="vendor_ids" value="{{ v.vendor_id }}">
+                        <span>{{ v.vendor_id }} - {{ v.name }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
 
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
         <!-- Cow Rate -->
         <div>
@@ -40,6 +59,7 @@
             <input
                 type="number"
                 step="0.01"
+                min="0"
                 name="cow_rate"
                 class="form-input"
                 placeholder="{{ _('Enter cow rate') }}">
@@ -53,6 +73,7 @@
             <input
                 type="number"
                 step="0.01"
+                min="0"
                 name="buffalo_rate"
                 class="form-input"
                 placeholder="{{ _('Enter buffalo rate') }}">
@@ -67,7 +88,8 @@
                 type="date"
                 name="date"
                 class="form-input"
-                required>
+                required
+                data-allow-future>
         </div>
 
 
@@ -80,6 +102,8 @@
                 {{ _('Save') }}
 
             </button>
+        </div>
+
         </div>
 
     </form>
@@ -118,19 +142,19 @@
 
                     <!-- Vendor -->
                     <td>
-                        {{ r.name }}
+                        {{ r.vendor_id }} - {{ r.name }}
                     </td>
 
 
                     <!-- Cow Rate -->
                     <td>
-                        {{ r.cow_rate }}
+                        {{ r.cow_rate if r.cow_rate is not none else '' }}
                     </td>
 
 
                     <!-- Buffalo Rate -->
                     <td>
-                        {{ r.buffalo_rate }}
+                        {{ r.buffalo_rate if r.buffalo_rate is not none else '' }}
                     </td>
 
 
@@ -193,4 +217,49 @@
 
 </div>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var list = document.getElementById("vendorList");
+  var search = document.getElementById("vendorSearch");
+  var count = document.getElementById("vendorCount");
+  var form = document.getElementById("vendorRateForm");
+  if (!list) { return; }
+  var t = (window.DP && DP.t) ? DP.t : function (s, p) { return p ? s.replace("{count}", p.count) : s; };
+
+  function boxes() { return Array.prototype.slice.call(list.querySelectorAll("input[type=checkbox]")); }
+  function visible(box) { return box.closest("label").style.display !== "none"; }
+  function refresh() {
+    var n = boxes().filter(function (b) { return b.checked; }).length;
+    count.textContent = t("{count} निवडले", { count: n });
+  }
+
+  search.addEventListener("input", function () {
+    var term = search.value.trim().toLowerCase();
+    boxes().forEach(function (b) {
+      var label = b.closest("label");
+      label.style.display = (!term || label.dataset.search.indexOf(term) !== -1) ? "" : "none";
+    });
+  });
+  document.getElementById("selectAllVendors").addEventListener("click", function () {
+    boxes().forEach(function (b) { if (visible(b)) { b.checked = true; } });
+    refresh();
+  });
+  document.getElementById("clearVendors").addEventListener("click", function () {
+    boxes().forEach(function (b) { b.checked = false; });
+    refresh();
+  });
+  list.addEventListener("change", refresh);
+  form.addEventListener("submit", function (e) {
+    if (!boxes().some(function (b) { return b.checked; })) {
+      e.preventDefault();
+      if (window.DP && DP.toast) { DP.toast(t("कृपया किमान एक ग्राहक निवडा."), "error"); }
+      else { alert(t("कृपया किमान एक ग्राहक निवडा.")); }
+    }
+  });
+  refresh();
+})();
+</script>
 {% endblock %}

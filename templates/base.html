@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>{% block title %}{{ BRAND_NAME }}{% endblock %}{% if self.title() != BRAND_NAME %} | {{ BRAND_NAME }}{% endif %}</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="description" content="{{ BRAND_NAME }} - {{ BRAND_TAGLINE }}">
   <meta name="application-name" content="{{ BRAND_NAME }}">
 
@@ -131,27 +131,40 @@
   <button id="dairyAiButton" type="button" aria-label="{{ _('Open DairyPro AI') }}" title="{{ _('DairyPro AI') }}">
     <i data-lucide="bot"></i>
   </button>
-  <div id="dairyAiChat" role="dialog" aria-label="{{ _('DairyPro AI') }}">
+  <div id="dairyAiChat" role="dialog" aria-label="{{ _('DairyPro AI') }}"
+       data-tenant="{{ session.get('id') }}" data-actor="{{ session.get('role') }}:{{ session.get('staff_id') or 0 }}">
     <div class="dairy-ai-header">
       <div class="dairy-ai-header-left">
         <div class="dairy-ai-avatar"><i data-lucide="sparkles"></i></div>
         <div>
           <div class="dairy-ai-title">{{ _('DairyPro AI') }}</div>
-          <div class="dairy-ai-status"><span class="dairy-ai-status-dot"></span>{{ _('Online') }}</div>
+          <div class="dairy-ai-status"><span class="dairy-ai-status-dot"></span>{{ _('Read-only assistant') }}</div>
         </div>
       </div>
-      <button class="dairy-ai-close" id="dairyAiClose" type="button" aria-label="{{ _('Close') }}"><i data-lucide="x"></i></button>
+      <div class="dairy-ai-header-actions">
+        <button class="dairy-ai-close" id="dairyAiClear" type="button" aria-label="{{ _('Clear chat') }}" title="{{ _('Clear chat') }}"><i data-lucide="trash-2"></i></button>
+        <button class="dairy-ai-close" id="dairyAiClose" type="button" aria-label="{{ _('Close') }}"><i data-lucide="x"></i></button>
+      </div>
     </div>
-    <div id="dairyAiMessages" class="dairy-ai-messages">
-      <div class="dairy-ai-message ai-message">
+    <div id="dairyAiMessages" class="dairy-ai-messages" aria-live="polite">
+      <div class="dairy-ai-message ai-message" data-welcome="1">
         <div class="dairy-ai-bubble">{{ _('Hello! I am DairyPro AI. Ask me anything about milk collection, customers, payments, advances or food sacks.') }}</div>
       </div>
     </div>
-    <div style="padding:0 14px 10px;">
-      <div id="dairyAiTyping" class="dairy-ai-typing"><span></span><span></span><span></span></div>
+    <div id="dairyAiSuggestions" class="dairy-ai-suggestions" aria-label="{{ _('Suggested questions') }}">
+      {# Example questions in the UI language (the assistant understands all of them in any language) #}
+      {% set ai_examples = {
+        'mr': ['आज एकूण दूध किती जमा झाले?', 'आज कोणाकोणाचे advance भरले?', 'आज किती entries pending आहेत?', 'सर्वात जास्त दूध कोण देतो?', 'नवीन ग्राहक कसा जोडायचा?'],
+        'hi': ['आज कुल कितना दूध आया?', 'आज किसे एडवांस दिया?', 'आज कितनी एंट्री बाकी है?', 'सबसे ज्यादा दूध कौन देता है?', 'नया ग्राहक कैसे जोड़ें?'],
+        'en': ['How much milk was collected today?', 'Who got an advance today?', 'How many entries are pending today?', 'Aaj ka total doodh kitna hai?', 'How do I add a new customer?']
+      } %}
+      {% for q in ai_examples.get(lang, ai_examples['mr']) %}<button type="button" class="dairy-ai-chip">{{ q }}</button>{% endfor %}
+    </div>
+    <div class="dairy-ai-typing-row">
+      <div id="dairyAiTyping" class="dairy-ai-typing" role="status" aria-label="{{ _('Processing...') }}"><span></span><span></span><span></span></div>
     </div>
     <div class="dairy-ai-input-area">
-      <input type="text" id="dairyAiInput" placeholder="{{ _('Ask something...') }}" autocomplete="off" maxlength="2000" aria-label="{{ _('Ask something...') }}">
+      <input type="text" id="dairyAiInput" placeholder="{{ _('Ask something...') }}" autocomplete="off" maxlength="1000" aria-label="{{ _('Ask something...') }}" enterkeyhint="send">
       <button id="dairyAiSend" type="button" aria-label="{{ _('Send') }}"><i data-lucide="send"></i></button>
     </div>
   </div>

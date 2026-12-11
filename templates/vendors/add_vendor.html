@@ -136,6 +136,26 @@
         placeholder="123456789012">
 </div>
 
+<div>
+    <label class="form-label">{{ _('Bank Name') }}</label>
+    <input
+        type="text"
+        name="bank_name"
+        maxlength="100"
+        value="{{ bank_name if bank_name else '' }}"
+        class="form-input">
+</div>
+
+<div>
+    <label class="form-label">{{ _('Branch') }}</label>
+    <input
+        type="text"
+        name="branch_name"
+        maxlength="100"
+        value="{{ branch_name if branch_name else '' }}"
+        class="form-input">
+</div>
+
     <!-- Submit -->
     <button type="submit"
             class="btn btn-primary">

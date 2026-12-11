@@ -13,8 +13,6 @@ from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, send_file, g
 from flask_mysqldb import MySQL
 
-from google import genai
-from google.genai import types
 
 from werkzeug.security import generate_password_hash, check_password_hash
 from twilio.rest import Client
@@ -437,27 +435,8 @@ def analyze_vendor(values):
 
 
 
-# ==========================================================
-# GEMINI AI CONFIGURATION
-# ==========================================================
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
-if not GEMINI_API_KEY:
-    logging.warning("GEMINI_API_KEY is not configured.")
-
-_gemini_client = None
-
-
-def get_gemini_client():
-    """Created on first use in each worker (not at import), so gunicorn's
-    preload/fork never shares its HTTP connection pool between processes."""
-    global _gemini_client
-    if _gemini_client is None and GEMINI_API_KEY:
-        _gemini_client = genai.Client(api_key=GEMINI_API_KEY)
-    return _gemini_client
-
-GEMINI_MODEL = "gemini-3.8-flash"
+# AI provider configuration (GEMINI_API_KEY / OPENAI_API_KEY / a local model)
+# lives in assistant/llm.py; the assistant also works without any provider.
 
 # ------------------------------
 # Basic config & logging
@@ -898,8 +877,8 @@ STAFF_ALLOWED_ENDPOINTS = {
     "food_sack", "submit_food_sack_ajax", "submit_bulk_food_sack_ajax",
     "edit_entry", "update_entries", "delete_entry",
     "edit_food_sack", "delete_food_sack",
-    # AI assistant (existing behaviour: available to staff)
-    "dairy_mitr_ai_chat",
+    # AI assistant (existing behaviour: available to staff; read-only)
+    "dairy_mitr_ai_chat", "assistant_reset", "assistant_feedback",
     # FAT/SNF daily work
     "fat_snf.collection_page", "fat_snf.api_rate", "fat_snf.api_entries",
     "fat_snf.api_save_entry", "fat_snf.api_get_entry", "fat_snf.api_update_entry",
@@ -2609,9 +2588,28 @@ def parse_date(value, field="date"):
         raise ValidationError("कृपया योग्य तारीख निवडा.", field)
 
 
-def parse_date_range(from_value, to_value, max_days=MAX_RANGE_DAYS):
+FUTURE_DATE_MESSAGE = "Future dates are not allowed. Please select today or a previous date."
+
+
+def ensure_not_future(value, field="date", message=FUTURE_DATE_MESSAGE, today=None):
+    """Business records can never be dated after today (Asia/Kolkata)."""
+    if value > (today or today_ist()):
+        raise ValidationError(message, field)
+    return value
+
+
+def parse_past_date(value, field="date"):
+    """parse_date() + the no-future-dates rule, for date-based transactions."""
+    return ensure_not_future(parse_date(value, field), field)
+
+
+def parse_date_range(from_value, to_value, max_days=MAX_RANGE_DAYS, allow_future=False):
     start = parse_date(from_value, "from_date")
     end = parse_date(to_value, "to_date")
+    if not allow_future:
+        today = today_ist()
+        ensure_not_future(start, "from_date", "From Date cannot be in the future.", today)
+        ensure_not_future(end, "to_date", "To Date cannot be in the future.", today)
     if start > end:
         raise ValidationError("सुरुवातीची तारीख शेवटच्या तारखेपेक्षा नंतरची असू शकत नाही.",
                               "from_date")
@@ -3258,6 +3256,82 @@ def find_rate(cur, user_id, milk_type, fat, snf, on_date):
 
 
 # ======================================================================
+# Customer-wise fixed rates (FAT/SNF system)
+#
+# Same table and same rule as the simple system's customer rates
+# (vendor_milk_rates; the latest row with date_from <= entry date wins; an
+# empty cow/buffalo rate in that row falls back to the normal rate), but
+# kept apart with calc_mode = 'fat_snf' so rates set for one system never
+# change the other's prices. A fixed rate ignores FAT and SNF entirely.
+# ======================================================================
+FIXED_RATE_LABEL = "ग्राहक निश्चित दर"
+
+
+def fixed_customer_rate(cur, user_id, vendor_id, milk_type, on_date):
+    """The customer's fixed FAT/SNF-system rate for this date, or None."""
+    cur.execute(
+        "SELECT cow_rate, buffalo_rate FROM vendor_milk_rates "
+        "WHERE user_id = %s AND vendor_id = %s AND calc_mode = 'fat_snf' AND date_from <= %s "
+        "ORDER BY date_from DESC, id DESC LIMIT 1",
+        (user_id, vendor_id, on_date))
+    row = cur.fetchone()
+    if not row:
+        return None
+    value = row["cow_rate"] if milk_type == "cow" else row["buffalo_rate"]
+    return money(value) if value else None
+
+
+def resolve_fsn_rate(cur, user_id, vendor_id, milk_type, fat, snf, on_date):
+    """Rate for one FAT/SNF entry: the customer's fixed rate when one
+    applies, otherwise the rate chart (find_rate)."""
+    fixed = fixed_customer_rate(cur, user_id, vendor_id, milk_type, on_date)
+    if fixed is not None:
+        return {"chart_id": None, "chart_name": _t(FIXED_RATE_LABEL), "chart_value_id": None,
+                "rate": fixed, "fixed_rate": True}
+    return find_rate(cur, user_id, milk_type, fat, snf, on_date)
+
+
+def reprice_fsn_entries(cur, user_id, vendor_ids, from_date):
+    """Re-price saved FAT/SNF entries of these customers dated on/after
+    from_date after their fixed rate changed, so every screen (collection,
+    calculation, receipts, reports, customer portal) shows the same rate.
+    Entries whose new rate cannot be found (no fixed rate and no chart cell)
+    keep their stored rate. Returns (updated, skipped)."""
+    if not vendor_ids:
+        return 0, 0
+    marks = ",".join(["%s"] * len(vendor_ids))
+    cur.execute(
+        "SELECT id, vendor_id, collection_date, milk_type, fat, snf, quantity, rate, amount, "
+        "chart_id, chart_value_id FROM fat_snf_milk_collection "
+        f"WHERE user_id = %s AND collection_date >= %s AND vendor_id IN ({marks}) FOR UPDATE",
+        [user_id, from_date] + list(vendor_ids))
+    entries = cur.fetchall()
+    updated = skipped = 0
+    for e in entries:
+        try:
+            info = resolve_fsn_rate(cur, user_id, e["vendor_id"], e["milk_type"], e["fat"],
+                                    e["snf"], e["collection_date"])
+        except RateNotFound:
+            skipped += 1
+            continue
+        amount = entry_amount(e["quantity"], info["rate"])
+        if (info["rate"] == money(e["rate"]) and amount == money(e["amount"])
+                and info["chart_id"] == e["chart_id"]):
+            continue
+        cur.execute(
+            "UPDATE fat_snf_milk_collection SET chart_id = %s, chart_value_id = %s, rate = %s, "
+            "amount = %s WHERE id = %s AND user_id = %s",
+            (info["chart_id"], info["chart_value_id"], info["rate"], amount, e["id"], user_id))
+        audit_record("fsn_entry_reprice", "fat_snf_entry", e["id"],
+                     old={"rate": e["rate"], "amount": e["amount"], "chart_id": e["chart_id"]},
+                     new={"rate": info["rate"], "amount": amount, "chart_id": info["chart_id"],
+                          "fixed_rate": bool(info.get("fixed_rate"))},
+                     user_id=user_id, cur=cur)
+        updated += 1
+    return updated, skipped
+
+
+# ======================================================================
 # Collection entries
 # ======================================================================
 ENTRY_COLUMNS = (
@@ -3342,7 +3416,7 @@ def preview_rate(user_id, vendor_id, milk_type, fat, snf, on_date):
             raise NotFound("ग्राहक सापडला नाही.")
         _check_type(vendor, milk_type)
         check_animal_range(milk_type, fat, snf)
-        return find_rate(cur, user_id, milk_type, fat, snf, on_date)
+        return resolve_fsn_rate(cur, user_id, vendor_id, milk_type, fat, snf, on_date)
     finally:
         cur.close()
 
@@ -3404,7 +3478,7 @@ def _insert_entry(user_id, data, staff_id, request_id, vendor_id, milk_type, fat
                            "या ग्राहकाची या तारखेची आणि स्लॉटची नोंद आधीच आहे. "
                            "बदल करायचा असल्यास 'संपादन' वापरा.", entry_id=dup["id"])
 
-        rate_info = find_rate(cur, user_id, milk_type, fat, snf, on_date)
+        rate_info = resolve_fsn_rate(cur, user_id, vendor_id, milk_type, fat, snf, on_date)
         amount = entry_amount(litres, rate_info["rate"])
 
         warnings = entry_warnings(
@@ -3501,7 +3575,8 @@ def update_entry(user_id, entry_id, data, is_owner):
                            "ही नोंद दुसऱ्या वापरकर्त्याने आत्ताच बदलली आहे. "
                            "पान रिफ्रेश करून पुन्हा तपासा.")
 
-        rate_info = find_rate(cur, user_id, entry["milk_type"], fat, snf, new_date)
+        rate_info = resolve_fsn_rate(cur, user_id, entry["vendor_id"], entry["milk_type"],
+                                     fat, snf, new_date)
         amount = entry_amount(litres, rate_info["rate"])
         try:
             cur.execute(
@@ -4449,7 +4524,6 @@ _FSN_REDIRECTS = {
                                              from_date=a.get("date") or None),
     "vendor_range_summary": lambda a: url_for("fat_snf.milk_summary"),
     "milk_rate": lambda a: url_for("fat_snf.charts_page"),
-    "vendor_rate": lambda a: url_for("fat_snf.charts_page"),
 }
 
 MODE_ON_COLLECTION_MESSAGE = (
@@ -4592,6 +4666,8 @@ def add_vendor():
         phone = request.form.get('phone')
         ifsc_code = request.form.get('ifsc_code')
         account_no = request.form.get('account_no')
+        bank_name = (request.form.get('bank_name') or '').strip()[:100] or None
+        branch_name = (request.form.get('branch_name') or '').strip()[:100] or None
 
         # CHECK IF ID EXISTS
         cursor.execute("""
@@ -4615,6 +4691,8 @@ def add_vendor():
                 phone=phone,
                 ifsc_code=ifsc_code,
                 account_no=account_no,
+                bank_name=bank_name,
+                branch_name=branch_name,
                 vendor_id=vendor_id
             )
 
@@ -4630,10 +4708,12 @@ def add_vendor():
                 phone,
                 ifsc_code,
                 account_no,
+                bank_name,
+                branch_name,
                 user_id
             )
             VALUES
-            (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
         """, (
             vendor_id,
             name,
@@ -4643,6 +4723,8 @@ def add_vendor():
             phone,
             ifsc_code,
             account_no,
+            bank_name,
+            branch_name,
             session['id']
         ))
 
@@ -4684,6 +4766,8 @@ def edit_vendor(vendor_id):
         phone = request.form.get('phone')
         ifsc_code = request.form.get('ifsc_code')
         account_no = request.form.get('account_no')
+        bank_name = (request.form.get('bank_name') or '').strip()[:100] or None
+        branch_name = (request.form.get('branch_name') or '').strip()[:100] or None
 
         cursor.execute("""
             UPDATE vendors
@@ -4694,7 +4778,9 @@ def edit_vendor(vendor_id):
                 milk_type=%s,
                 phone=%s,
                 ifsc_code=%s,
-                account_no=%s
+                account_no=%s,
+                bank_name=%s,
+                branch_name=%s
             WHERE
                 vendor_id=%s
                 AND user_id=%s
@@ -4706,6 +4792,8 @@ def edit_vendor(vendor_id):
             phone,
             ifsc_code,
             account_no,
+            bank_name,
+            branch_name,
             vendor_id,
             session['id']
         ))
@@ -4781,6 +4869,43 @@ def delete_vendor(vendor_id):
     return redirect(url_for('vendor_list'))
 
 
+# ----------------------------------------------------------------------
+# Staff numbers are per owner: every dairy's staff are numbered 1, 2, 3...
+# `staff.id` stays the global primary key (milk entries, sessions and audit
+# rows reference it); owners only ever see and address `staff_no`.
+# ----------------------------------------------------------------------
+def _assign_missing_staff_numbers(cursor, owner_id):
+    """Number any staff row saved without a staff_no (e.g. by an older
+    deployment still running during an upgrade), after the current max."""
+    cursor.execute("SELECT id FROM staff WHERE owner_id=%s AND staff_no IS NULL ORDER BY id",
+                   (owner_id,))
+    missing = [int(r["id"]) for r in cursor.fetchall()]
+    if not missing:
+        return
+    next_no = _next_staff_no(cursor, owner_id)
+    for offset, sid in enumerate(missing):
+        cursor.execute("UPDATE staff SET staff_no=%s WHERE id=%s AND owner_id=%s "
+                       "AND staff_no IS NULL", (next_no + offset, sid, owner_id))
+    mysql.connection.commit()
+
+
+def _next_staff_no(cursor, owner_id):
+    """Next staff number for this owner. Locks the owner's users row so two
+    simultaneous "add staff" requests cannot take the same number."""
+    cursor.execute("SELECT id FROM users WHERE id=%s FOR UPDATE", (owner_id,))
+    cursor.execute("SELECT COALESCE(MAX(staff_no), 0) + 1 AS next_no FROM staff "
+                   "WHERE owner_id=%s", (owner_id,))
+    return int(cursor.fetchone()["next_no"])
+
+
+def _owned_staff(cursor, staff_no, columns="*"):
+    """The current owner's staff member with this staff number, or None."""
+    _assign_missing_staff_numbers(cursor, session["id"])
+    cursor.execute(f"SELECT {columns} FROM staff WHERE owner_id=%s AND staff_no=%s",
+                   (session["id"], staff_no))
+    return cursor.fetchone()
+
+
 @app.route('/add_staff', methods=['GET','POST'])
 def add_staff():
 
@@ -4811,17 +4936,19 @@ def add_staff():
         cursor = SafeCursor(mysql.connection.cursor())
 
         try:
+            staff_no = _next_staff_no(cursor, session["id"])
             cursor.execute("""
             INSERT INTO staff
-            (owner_id,name,email,password,vehicle_number)
-            VALUES (%s,%s,%s,%s,%s)
-            """,(session["id"],name,email,password,vehicle))
+            (owner_id,staff_no,name,email,password,vehicle_number)
+            VALUES (%s,%s,%s,%s,%s,%s)
+            """,(session["id"],staff_no,name,email,password,vehicle))
         except MySQLdb.IntegrityError:
+            mysql.connection.rollback()
             flash("हा ई-मेल आधीच वापरात आहे.", "danger")
             return render_template("staff/add_staff.html")
 
         mysql.connection.commit()
-        audit_log(session["id"], "staff_add", f"email={email}")
+        audit_log(session["id"], "staff_add", f"staff_no={staff_no} email={email}")
 
         flash("Staff added successfully","success")
 
@@ -4837,35 +4964,49 @@ def staff_list():
 
     cursor = SafeCursor(mysql.connection.cursor())
 
+    _assign_missing_staff_numbers(cursor, session["id"])
+
     cursor.execute("""
     SELECT *
     FROM staff
     WHERE owner_id=%s
-    ORDER BY id DESC
+    ORDER BY staff_no DESC
     """,(session["id"],))
 
     staff = cursor.fetchall()
 
     return render_template("staff/staff_list.html",staff=staff)
 
-@app.route('/edit_staff/<int:staff_id>', methods=['GET','POST'])
-def edit_staff(staff_id):
+@app.route('/edit_staff/<int:staff_no>', methods=['GET','POST'])
+def edit_staff(staff_no):
 
     cursor = SafeCursor(mysql.connection.cursor())
 
+    staff = _owned_staff(cursor, staff_no)
+
+    if not staff:
+        cursor.close()
+        flash("Staff not found.", "danger")
+        return redirect(url_for("staff_list"))
+
     if request.method == "POST":
 
-        name = request.form.get("name")
-        email = request.form.get("email")
-        vehicle = request.form.get("vehicle")
+        name = (request.form.get("name") or "").strip()
+        email = (request.form.get("email") or "").strip()
+        vehicle = (request.form.get("vehicle") or "").strip()
+
+        if not name or not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email):
+            flash("कृपया नाव आणि योग्य ई-मेल भरा.", "danger")
+            return redirect(request.url)
 
         try:
             cursor.execute("""
             UPDATE staff
             SET name=%s,email=%s,vehicle_number=%s
             WHERE id=%s AND owner_id=%s
-            """,(name,email,vehicle,staff_id,session["id"]))
+            """,(name,email,vehicle,staff["id"],session["id"]))
         except MySQLdb.IntegrityError:
+            mysql.connection.rollback()
             flash("हा ई-मेल आधीच वापरात आहे.", "danger")
             return redirect(request.url)
 
@@ -4875,24 +5016,23 @@ def edit_staff(staff_id):
 
         return redirect(url_for("staff_list"))
 
-    cursor.execute("""
-    SELECT *
-    FROM staff
-    WHERE id=%s AND owner_id=%s
-    """,(staff_id,session["id"]))
-
-    staff = cursor.fetchone()
-
     return render_template("staff/edit_staff.html",staff=staff)
 
 
-@app.route('/reset_staff_password/<int:staff_id>', methods=['GET','POST'])
-def reset_staff_password(staff_id):
+@app.route('/reset_staff_password/<int:staff_no>', methods=['GET','POST'])
+def reset_staff_password(staff_no):
 
     if "id" not in session:
         return redirect(url_for("login"))
 
     cursor = SafeCursor(mysql.connection.cursor())
+
+    staff = _owned_staff(cursor, staff_no, "id")
+
+    if not staff:
+        cursor.close()
+        flash("Staff not found.", "danger")
+        return redirect(url_for("staff_list"))
 
     if request.method == "POST":
 
@@ -4913,7 +5053,7 @@ def reset_staff_password(staff_id):
         UPDATE staff
         SET password=%s
         WHERE id=%s AND owner_id=%s
-        """,(hashed,staff_id,session["id"]))
+        """,(hashed,staff["id"],session["id"]))
 
         mysql.connection.commit()
 
@@ -4923,8 +5063,9 @@ def reset_staff_password(staff_id):
 
     return render_template("staff/reset_staff_password.html")
 
-@app.route('/disable_staff/<int:staff_id>', methods=['POST'])
-def disable_staff(staff_id):
+
+def _set_staff_active(staff_no, active):
+    """Enable/disable one of the current owner's staff (owner only)."""
 
     # login check
     if "id" not in session:
@@ -4939,77 +5080,41 @@ def disable_staff(staff_id):
     cursor = SafeCursor(mysql.connection.cursor())
 
     # verify staff belongs to this owner
-    cursor.execute("""
-        SELECT id
-        FROM staff
-        WHERE id=%s AND owner_id=%s
-    """, (staff_id, session["id"]))
-
-    staff = cursor.fetchone()
+    staff = _owned_staff(cursor, staff_no, "id")
 
     if not staff:
         cursor.close()
         flash("Staff not found.", "danger")
         return redirect(url_for("staff_list"))
 
-    # disable
     cursor.execute("""
         UPDATE staff
-        SET is_active=0
+        SET is_active=%s
         WHERE id=%s AND owner_id=%s
-    """, (staff_id, session["id"]))
+    """, (1 if active else 0, staff["id"], session["id"]))
 
     mysql.connection.commit()
     cursor.close()
 
-    flash("Staff disabled successfully.", "warning")
-    return redirect(url_for("staff_list"))
-
-@app.route('/enable_staff/<int:staff_id>', methods=['POST'])
-def enable_staff(staff_id):
-
-    # login check
-    if "id" not in session:
-        flash("Please login first.", "danger")
-        return redirect(url_for("login"))
-
-    # only owner allowed
-    if session.get("role") != "owner":
-        flash("Unauthorized access.", "danger")
-        return redirect(url_for("dashboard"))
-
-    cursor = SafeCursor(mysql.connection.cursor())
-
-    # verify staff belongs to this owner
-    cursor.execute("""
-        SELECT id
-        FROM staff
-        WHERE id=%s AND owner_id=%s
-    """, (staff_id, session["id"]))
-
-    staff = cursor.fetchone()
-
-    if not staff:
-        cursor.close()
-        flash("Staff not found.", "danger")
-        return redirect(url_for("staff_list"))
-
-    # enable
-    cursor.execute("""
-        UPDATE staff
-        SET is_active=1
-        WHERE id=%s AND owner_id=%s
-    """, (staff_id, session["id"]))
-
-    mysql.connection.commit()
-    cursor.close()
-
-    flash("Staff enabled successfully.", "success")
+    if active:
+        flash("Staff enabled successfully.", "success")
+    else:
+        flash("Staff disabled successfully.", "warning")
     return redirect(url_for("staff_list"))
 
 
-@app.route('/delete_staff/<int:staff_id>', methods=['POST'])
-def delete_staff(staff_id):
+@app.route('/disable_staff/<int:staff_no>', methods=['POST'])
+def disable_staff(staff_no):
+    return _set_staff_active(staff_no, False)
+
+
+@app.route('/enable_staff/<int:staff_no>', methods=['POST'])
+def enable_staff(staff_no):
+    return _set_staff_active(staff_no, True)
+
+
+@app.route('/delete_staff/<int:staff_no>', methods=['POST'])
+def delete_staff(staff_no):
 
     # ==========================================================
     # LOGIN CHECK
@@ -5036,14 +5141,7 @@ def delete_staff(staff_id):
     # VERIFY STAFF BELONGS TO CURRENT OWNER
     # ==========================================================
 
-    cursor.execute("""
-        SELECT id, name
-        FROM staff
-        WHERE id=%s
-        AND owner_id=%s
-    """, (staff_id, session["id"]))
-
-    staff = cursor.fetchone()
+    staff = _owned_staff(cursor, staff_no, "id, name")
 
 
     if not staff:
@@ -5063,12 +5161,14 @@ def delete_staff(staff_id):
         DELETE FROM staff
         WHERE id=%s
         AND owner_id=%s
-    """, (staff_id, session["id"]))
+    """, (staff["id"], session["id"]))
 
 
     mysql.connection.commit()
 
     cursor.close()
+
+    audit_log(session["id"], "staff_delete", f"staff_no={staff_no}")
 
 
     # ==========================================================
@@ -5213,12 +5313,13 @@ def _load_rate_cache(user_id):
 
     cursor = SafeCursor(mysql.connection.cursor())
 
-    # ---- vendor-specific special rates ----
+    # ---- vendor-specific special rates (simple system only; FAT/SNF
+    #      customer rates are calc_mode='fat_snf', see resolve_fsn_rate) ----
     cursor.execute("""
         SELECT vendor_id, cow_rate, buffalo_rate, date_from
         FROM vendor_milk_rates
-        WHERE user_id=%s
-        ORDER BY vendor_id ASC, date_from ASC
+        WHERE user_id=%s AND calc_mode='general'
+        ORDER BY vendor_id ASC, date_from ASC, id ASC
     """, (user_id,))
 
     vendor_rows_raw = cursor.fetchall()
@@ -5304,23 +5405,64 @@ def get_vendor_rate(cursor, vendor_id, animal, entry_date, user_id=None):
 
 
 
+def _parse_optional_rate(value, field):
+    text = str(value or "").strip()
+    if not text:
+        return None
+    rate = parse_rate(text, field)
+    return rate if rate > 0 else None
+
+
+def _parse_rate_vendor_ids(form, known_ids):
+    """Selected customers: vendor_ids (multi-select) and/or the single
+    vendor_id field. Only this owner's customers are accepted."""
+    raw = list(form.getlist("vendor_ids"))
+    if form.get("vendor_id"):
+        raw.append(form.get("vendor_id"))
+    selected = []
+    for value in raw:
+        text = str(value).strip()
+        if not text.isdigit() or int(text) not in known_ids:
+            raise ValidationError("ग्राहक सापडला नाही.", "vendor_ids")
+        if int(text) not in selected:
+            selected.append(int(text))
+    if not selected:
+        raise ValidationError("कृपया किमान एक ग्राहक निवडा.", "vendor_ids")
+    return selected
+
+
+RATE_UNPRICED_MESSAGE = ("{skipped} नोंदींसाठी FAT/SNF दर चार्टमध्ये दर सापडला नाही; "
+                         "त्यांचा जुना दर कायम ठेवला.")
+
+
 @app.route('/vendor_rate', methods=['GET', 'POST'])
 def vendor_rate():
+    """Customer-wise fixed milk rates, for whichever system is active.
 
-    cursor = SafeCursor(mysql.connection.cursor())
+    Simple system: rows with calc_mode='general' (resolved by
+    get_vendor_rate). FAT/SNF system: rows with calc_mode='fat_snf'
+    (resolved by resolve_fsn_rate, FAT/SNF values ignored). One save can
+    apply the same rate to many customers; saving again for the same
+    customer and date replaces that rate."""
+
+    user_id = int(session['id'])
+    mode = get_mode(user_id)
+    cursor = db_cursor()
 
     # ==========================================================
     # GET ALL VENDORS
     # ==========================================================
 
     cursor.execute("""
-        SELECT vendor_id, name
+        SELECT vendor_id, name, milk_type
         FROM vendors
         WHERE user_id=%s
         ORDER BY vendor_id ASC
-    """, (session['id'],))
+    """, (user_id,))
 
     vendors = cursor.fetchall()
+    cursor.close()
+    known_ids = {int(v["vendor_id"]) for v in vendors}
 
     # ==========================================================
     # POST REQUEST
@@ -5336,57 +5478,92 @@ def vendor_rate():
 
         if action == "delete":
 
-            rate_id = request.form.get("rate_id")
+            rate_id = str(request.form.get("rate_id") or "").strip()
+            row = None
+            repriced = skipped = 0
+            if rate_id.isdigit():
+                with db_transaction() as cur:
+                    cur.execute("""
+                        SELECT id, vendor_id, date_from, calc_mode
+                        FROM vendor_milk_rates
+                        WHERE id=%s AND user_id=%s
+                        FOR UPDATE
+                    """, (rate_id, user_id))
+                    row = cur.fetchone()
+                    if row:
+                        cur.execute("DELETE FROM vendor_milk_rates WHERE id=%s AND user_id=%s",
+                                    (rate_id, user_id))
+                        if row["calc_mode"] == "fat_snf":
+                            repriced, skipped = reprice_fsn_entries(
+                                cur, user_id, [int(row["vendor_id"])], row["date_from"])
+                        audit_record("vendor_rate_delete", "vendor_milk_rate", rate_id,
+                                     old={"vendor_id": row["vendor_id"],
+                                          "date_from": row["date_from"],
+                                          "calc_mode": row["calc_mode"]},
+                                     new={"repriced_entries": repriced,
+                                          "unpriced_entries": skipped},
+                                     user_id=user_id, cur=cur)
 
-            cursor.execute("""
-                DELETE FROM vendor_milk_rates
-                WHERE id=%s
-                AND user_id=%s
-            """, (rate_id, session['id']))
-
-            mysql.connection.commit()
+            if not row:
+                flash("Rate not found.", "danger")
+                return redirect(url_for("vendor_rate"))
 
             flash("Vendor special rate deleted successfully", "success")
+            if skipped:
+                flash(_t(RATE_UNPRICED_MESSAGE, skipped=skipped), "warning")
 
             return redirect(url_for("vendor_rate"))
 
         # ======================================================
-        # ADD VENDOR SPECIAL RATE
+        # ADD / UPDATE SPECIAL RATE (one or many customers)
         # ======================================================
 
-        vendor_id = request.form.get("vendor_id")
-        cow_rate = request.form.get("cow_rate")
-        buffalo_rate = request.form.get("buffalo_rate")
-        date_from = request.form.get("date")
+        try:
+            vendor_ids = _parse_rate_vendor_ids(request.form, known_ids)
+            cow_rate = _parse_optional_rate(request.form.get("cow_rate"), "cow_rate")
+            buffalo_rate = _parse_optional_rate(request.form.get("buffalo_rate"), "buffalo_rate")
+            if cow_rate is None and buffalo_rate is None:
+                raise ValidationError("कृपया गाय किंवा म्हैस दर भरा.", "cow_rate")
+            date_from = parse_date(request.form.get("date"), "date")
+        except ValidationError as e:
+            flash(e.message, "danger")
+            return redirect(url_for("vendor_rate"))
 
-        cursor.execute("""
-            INSERT INTO vendor_milk_rates
-            (
-                vendor_id,
-                user_id,
-                cow_rate,
-                buffalo_rate,
-                date_from
-            )
-            VALUES(%s, %s, %s, %s, %s)
-        """, (
-            vendor_id,
-            session['id'],
-            cow_rate,
-            buffalo_rate,
-            date_from
-        ))
+        marks = ",".join(["%s"] * len(vendor_ids))
+        repriced = skipped = 0
+        with db_transaction() as cur:
+            # Same customer + same date + same system = update that rate.
+            cur.execute(
+                "DELETE FROM vendor_milk_rates WHERE user_id=%s AND calc_mode=%s "
+                f"AND date_from=%s AND vendor_id IN ({marks})",
+                [user_id, mode, date_from] + vendor_ids)
+            replaced = cur.rowcount
+            cur.executemany(
+                "INSERT INTO vendor_milk_rates "
+                "(vendor_id, user_id, cow_rate, buffalo_rate, date_from, calc_mode) "
+                "VALUES (%s, %s, %s, %s, %s, %s)",
+                [(vid, user_id, cow_rate, buffalo_rate, date_from, mode) for vid in vendor_ids])
+            if mode == "fat_snf":
+                repriced, skipped = reprice_fsn_entries(cur, user_id, vendor_ids, date_from)
+            audit_record("vendor_rate_save", "vendor_milk_rate",
+                         ",".join(map(str, vendor_ids))[:64],
+                         new={"vendor_ids": vendor_ids, "cow_rate": cow_rate,
+                              "buffalo_rate": buffalo_rate, "date_from": date_from,
+                              "calc_mode": mode, "replaced": replaced,
+                              "repriced_entries": repriced},
+                         user_id=user_id, cur=cur)
 
-        mysql.connection.commit()
-
-        flash("Vendor special rate saved", "success")
+        flash(_t("{count} ग्राहकांसाठी दर सेव्ह झाला.", count=len(vendor_ids)), "success")
+        if skipped:
+            flash(_t(RATE_UNPRICED_MESSAGE, skipped=skipped), "warning")
 
         return redirect(url_for("vendor_rate"))
 
     # ==========================================================
-    # GET ALL VENDOR SPECIAL RATES
+    # GET ALL VENDOR SPECIAL RATES (of the active system)
     # ==========================================================
 
+    cursor = db_cursor()
     cursor.execute("""
         SELECT
             v.name,
@@ -5395,11 +5572,12 @@ def vendor_rate():
         JOIN vendors v
             ON v.vendor_id = r.vendor_id
             AND v.user_id = r.user_id
-        WHERE r.user_id=%s
-        ORDER BY r.date_from DESC
-    """, (session['id'],))
+        WHERE r.user_id=%s AND r.calc_mode=%s
+        ORDER BY r.date_from DESC, r.vendor_id ASC
+    """, (user_id, mode))
 
     rates = cursor.fetchall()
+    cursor.close()
 
     # ==========================================================
     # RENDER PAGE
@@ -5408,7 +5586,8 @@ def vendor_rate():
     return render_template(
         "rates/vendor_rate.html",
         vendors=vendors,
-        rates=rates
+        rates=rates,
+        mode=mode
     )
 
 @app.route('/delete_milk_rate/<int:rate_id>', methods=['POST'])
@@ -5440,11 +5619,15 @@ def _get_date_slot_from_request(req):
 
     # IST date (the server itself usually runs in UTC, where date.today()
     # is still "yesterday" between 00:00 and 05:30 IST).
-    today = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+    today = today_ist()
 
-    # अगर date नसली किंवा जुनी असेल → आजची date
-    if not date_val or date_val < today:
-        date_val = today
+    # Past dates are allowed (see resolve_date_slot); a missing, invalid or
+    # future date falls back to today.
+    try:
+        chosen = date.fromisoformat(str(date_val).strip()) if date_val else today
+    except ValueError:
+        chosen = today
+    date_val = min(chosen, today).isoformat()
 
     # slot validation
     if slot_val not in ("morning", "evening"):
@@ -5838,13 +6021,19 @@ def _parse_advance_date(value):
         return today_ist()
 
     try:
-        return datetime.strptime(
+        parsed = datetime.strptime(
             str(value).strip(),
             "%Y-%m-%d"
         ).date()
 
     except (ValueError, TypeError):
         raise ValueError("Invalid date.")
+
+    # Advances and deductions (add, deduct, edit) are never future-dated.
+    if parsed > today_ist():
+        raise ValueError(FUTURE_DATE_MESSAGE)
+
+    return parsed
 
 
 # ------------------------------------------------------------------------------
@@ -8017,6 +8206,19 @@ def update_entries():
 
         flash(
             "Invalid date range.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("edit_entry")
+        )
+
+    # This saves (and may create) entries for every day of the range, so a
+    # range reaching past today is refused (dates compared as dates, not text).
+    if datetime.strptime(to_date, "%Y-%m-%d").date() > today_ist():
+
+        flash(
+            FUTURE_DATE_MESSAGE,
             "danger"
         )
 
@@ -10282,6 +10484,407 @@ from openpyxl.utils import get_column_letter
 
 from openpyxl.styles import Font, Border, Side, Alignment
 
+
+# ==========================================================================
+# LIGHTWEIGHT XLSX WRITER (reports: Customer Details, Milk Collection Details)
+#
+# openpyxl styles every cell as an object and manages ~5,000 rows a second,
+# so a year of milk entries for a large dairy (300,000+ rows) would outlive
+# the 60 s gunicorn timeout. These reports need only a few fixed styles, so
+# the worksheet XML is streamed straight into the .xlsx zip: one shared
+# style table, no per-cell objects, constant memory.
+#
+# Formatting: Times New Roman throughout, thin borders on every table cell,
+# bold centred headers, fixed column widths, frozen header row, DD/MM/YYYY
+# dates and fixed decimals. No colours, fills or conditional formatting.
+# ==========================================================================
+XLSX_FONT = "Times New Roman"
+
+# Column kinds -> index into <cellXfs> in _XLSX_STYLES
+XLSX_STYLE = {
+    "header": 1, "text": 2, "text_center": 3, "int": 4, "date": 5,
+    "dec2": 6, "dec1": 7, "label": 8,
+}
+
+_XLSX_STYLES = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="3"><numFmt numFmtId="164" formatCode="DD/MM/YYYY"/><numFmt numFmtId="165" formatCode="0.00"/><numFmt numFmtId="166" formatCode="0.0"/></numFmts>
+<fonts count="2"><font><sz val="11"/><name val="{XLSX_FONT}"/><family val="1"/></font><font><b/><sz val="11"/><name val="{XLSX_FONT}"/><family val="1"/></font></fonts>
+<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="9">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>"""
+
+_XLSX_BAD_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]")
+_XLSX_EPOCH = date(1899, 12, 30)
+
+
+def _xlsx_col(n):
+    letters = ""
+    while n:
+        n, rem = divmod(n - 1, 26)
+        letters = chr(65 + rem) + letters
+    return letters
+
+
+def _xlsx_text(value):
+    text = _XLSX_BAD_CHARS.sub("", str(value))
+    return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))
+
+
+def _xlsx_cell(ref, kind, value):
+    style = XLSX_STYLE[kind]
+    if value is None or value == "":
+        return f'<c r="{ref}" s="{style}"/>'
+    if kind == "date":
+        if isinstance(value, datetime):
+            value = value.date()
+        return f'<c r="{ref}" s="{style}"><v>{(value - _XLSX_EPOCH).days}</v></c>'
+    if kind in ("int", "dec2", "dec1"):
+        if isinstance(value, Decimal):
+            if not value.is_finite():
+                return f'<c r="{ref}" s="{style}"/>'
+            number = format(value, "f")
+        elif isinstance(value, float):
+            if not math.isfinite(value):
+                return f'<c r="{ref}" s="{style}"/>'
+            number = repr(value)
+        else:
+            number = str(int(value))
+        return f'<c r="{ref}" s="{style}"><v>{number}</v></c>'
+    return (f'<c r="{ref}" s="{style}" t="inlineStr"><is><t xml:space="preserve">'
+            f'{_xlsx_text(value)}</t></is></c>')
+
+
+def _xlsx_sheet_xml(columns, rows, chunk_rows=2000):
+    """Yields the worksheet XML in chunks. columns: [(header, width, kind)].
+    rows: iterable of value lists. Every row gets borders on all columns."""
+    if not isinstance(rows, (list, tuple)):
+        rows = list(rows)          # row count is needed for <dimension>
+    letters = [_xlsx_col(i + 1) for i in range(len(columns))]
+    kinds = [c[2] for c in columns]
+    cols_xml = "".join(f'<col min="{i + 1}" max="{i + 1}" width="{c[1]}" customWidth="1"/>'
+                       for i, c in enumerate(columns))
+    yield ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+           '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+           f'<dimension ref="A1:{letters[-1]}{len(rows) + 1}"/>'
+           '<sheetViews><sheetView workbookViewId="0">'
+           '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>'
+           '<selection pane="bottomLeft" activeCell="A2" sqref="A2"/>'
+           '</sheetView></sheetViews>'
+           '<sheetFormatPr defaultRowHeight="15"/>'
+           f'<cols>{cols_xml}</cols><sheetData>')
+    header = "".join(_xlsx_cell(f"{letters[i]}1", "header", c[0]) for i, c in enumerate(columns))
+    yield f'<row r="1" ht="20" customHeight="1">{header}</row>'
+    buf = []
+    r = 1
+    for values in rows:
+        r += 1
+        # A row may override the kind of its cells: (values, kinds)
+        row_kinds = kinds
+        if isinstance(values, tuple) and len(values) == 2 and isinstance(values[1], list):
+            values, row_kinds = values
+        cells = "".join(_xlsx_cell(f"{letters[i]}{r}", row_kinds[i], values[i] if i < len(values) else None)
+                        for i in range(len(letters)))
+        buf.append(f'<row r="{r}">{cells}</row>')
+        if len(buf) >= chunk_rows:
+            yield "".join(buf)
+            buf = []
+    if buf:
+        yield "".join(buf)
+    yield ('</sheetData><pageMargins left="0.5" right="0.5" top="0.75" bottom="0.75" '
+           'header="0.3" footer="0.3"/></worksheet>')
+
+
+def build_xlsx(sheets):
+    """sheets: [(name, columns, rows)] -> BytesIO with a valid .xlsx."""
+    names = []
+    for name, _, _ in sheets:
+        clean = re.sub(r"[\[\]:*?/\\]", " ", name)[:31] or "Sheet"
+        names.append(clean)
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        overrides = "".join(
+            f'<Override PartName="/xl/worksheets/sheet{i + 1}.xml" ContentType="application/'
+            'vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            for i in range(len(sheets)))
+        zf.writestr("[Content_Types].xml", (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/>'
+            '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+            f'{overrides}</Types>'))
+        zf.writestr("_rels/.rels", (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            '</Relationships>'))
+        sheet_tags = "".join(
+            f'<sheet name="{_xlsx_text(n)}" sheetId="{i + 1}" r:id="rId{i + 1}"/>'
+            for i, n in enumerate(names))
+        zf.writestr("xl/workbook.xml", (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            f'<bookViews><workbookView/></bookViews><sheets>{sheet_tags}</sheets></workbook>'))
+        rels = "".join(
+            f'<Relationship Id="rId{i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/'
+            f'2006/relationships/worksheet" Target="worksheets/sheet{i + 1}.xml"/>'
+            for i in range(len(sheets)))
+        zf.writestr("xl/_rels/workbook.xml.rels", (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            f'{rels}<Relationship Id="rId{len(sheets) + 1}" Type="http://schemas.openxmlformats.org/'
+            'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'))
+        zf.writestr("xl/styles.xml", _XLSX_STYLES)
+        for i, (_, columns, rows) in enumerate(sheets):
+            with zf.open(f"xl/worksheets/sheet{i + 1}.xml", "w", force_zip64=True) as fh:
+                for chunk in _xlsx_sheet_xml(columns, rows):
+                    fh.write(chunk.encode("utf-8"))
+    out.seek(0)
+    return out
+
+
+def xlsx_download(sheets, filename):
+    return send_file(
+        build_xlsx(sheets), as_attachment=True, download_name=filename,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+# ==========================================================================
+# REPORTS: Customer Details / Milk Collection Details
+# (both calculation systems; owner only: not in STAFF_ALLOWED_ENDPOINTS)
+# ==========================================================================
+MILK_CODES = {"cow": "C", "buffalo": "B", "both": "C/B"}
+SHIFT_CODES = {"morning": "M", "evening": "E"}
+REPORT_SCREEN_ROWS = 1000      # rows shown on the page; Excel has every row
+
+# CLR is not entered in DairyPro, so it is derived from FAT and SNF with the
+# BIS / ISI formula used by Indian milk analysers:
+#     SNF = CLR / 4 + 0.21 x FAT + 0.36   =>   CLR = 4 x (SNF - 0.21 x FAT - 0.36)
+CLR_FAT_FACTOR = Decimal("0.21")
+CLR_CONSTANT = Decimal("0.36")
+
+
+def clr_from_fat_snf(fat, snf):
+    if fat is None or snf is None:
+        return None
+    clr = 4 * (Decimal(snf) - CLR_FAT_FACTOR * Decimal(fat) - CLR_CONSTANT)
+    return clr.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+
+
+def split_customer_name(name):
+    """'Ramesh Kumar' -> ('Ramesh', 'Kumar'); the last word is the last
+    name, everything before it the first name; one word -> no last name."""
+    words = str(name or "").split()
+    if len(words) <= 1:
+        return (words[0] if words else ""), ""
+    return " ".join(words[:-1]), words[-1]
+
+
+CUSTOMER_DETAIL_COLUMNS = [
+    ("Code", 9, "int"), ("First Name", 22, "text"), ("Last Name", 18, "text"),
+    ("English Name", 28, "text"), ("Mobile", 14, "text_center"), ("Milk", 7, "text_center"),
+    ("Bank Name", 24, "text"), ("IFSC Code", 15, "text_center"),
+    ("Account Number", 22, "text_center"), ("Branch", 20, "text"),
+]
+
+
+def customer_detail_rows(user_id):
+    cur = db_cursor()     # plain cursor: keeps leading zeros in phone / account
+    cur.execute(
+        "SELECT vendor_id, name, name_en, phone, milk_type, bank_name, ifsc_code, account_no, "
+        "branch_name FROM vendors WHERE user_id = %s ORDER BY vendor_id", (user_id,))
+    rows = cur.fetchall()
+    cur.close()
+    out = []
+    for v in rows:
+        first, last = split_customer_name(v["name"])
+        out.append({
+            "code": int(v["vendor_id"]), "first_name": first, "last_name": last,
+            "english_name": (v.get("name_en") or "").strip(),
+            "mobile": (v.get("phone") or "").strip(),
+            "milk": MILK_CODES.get(v.get("milk_type") or "", ""),
+            "bank_name": (v.get("bank_name") or "").strip(),
+            "ifsc": (v.get("ifsc_code") or "").strip().upper(),
+            "account_no": (v.get("account_no") or "").strip(),
+            "branch": (v.get("branch_name") or "").strip(),
+        })
+    return out
+
+
+MILK_DETAIL_COLUMNS = [
+    ("Date", 12, "date"), ("Code", 8, "int"), ("Shift", 7, "text_center"),
+    ("Type", 7, "text_center"), ("FAT", 8, "dec2"), ("SNF", 8, "dec2"), ("CLR", 8, "dec1"),
+    ("Quantity", 11, "dec2"), ("Rate", 10, "dec2"),
+]
+_SLOT_ORDER = {"morning": 0, "evening": 1}
+_TYPE_ORDER = {"cow": 0, "buffalo": 1}
+
+
+def milk_collection_detail_rows(user_id, start, end):
+    """Every milk entry in the range from both systems (FAT/SNF entries
+    keep the rate they were saved with; litre-rate entries use the same
+    per-date customer/default rate as the payment page). Sorted by date,
+    shift, customer code, milk type."""
+    out = []
+    cur = db_cursor()
+    cur.execute(
+        "SELECT vendor_id, collection_date, slot, milk_type, fat, snf, quantity, rate, amount "
+        "FROM fat_snf_milk_collection WHERE user_id = %s AND collection_date BETWEEN %s AND %s",
+        (user_id, start, end))
+    for r in cur.fetchall():
+        out.append({
+            "date": r["collection_date"], "code": int(r["vendor_id"]), "slot": r["slot"],
+            "milk_type": r["milk_type"], "fat": r["fat"], "snf": r["snf"],
+            "clr": clr_from_fat_snf(r["fat"], r["snf"]), "quantity": money(r["quantity"]),
+            "rate": money(r["rate"]), "amount": money(r["amount"]), "fat_snf": True})
+    cur.execute(
+        "SELECT vendor_id, date, slot, milk_type, quantity FROM milk_collection "
+        "WHERE user_id = %s AND date BETWEEN %s AND %s", (user_id, start, end))
+    for r in cur.fetchall():
+        qty = money(r["quantity"] or 0)
+        rate = money(get_vendor_rate(None, r["vendor_id"], r["milk_type"], r["date"],
+                                     user_id=user_id))
+        out.append({
+            "date": _to_date(r["date"]), "code": int(r["vendor_id"]), "slot": r["slot"],
+            "milk_type": r["milk_type"], "fat": None, "snf": None, "clr": None,
+            "quantity": qty, "rate": rate, "amount": money(qty * rate), "fat_snf": False})
+    cur.close()
+    out.sort(key=lambda e: (e["date"], _SLOT_ORDER.get(e["slot"], 9), e["code"],
+                            _TYPE_ORDER.get(e["milk_type"], 9)))
+    return out
+
+
+def milk_collection_summary(rows):
+    """Totals per milk type; litre-weighted average FAT/SNF over FAT/SNF
+    entries; average rate = amount / litres."""
+    acc = {t: {"litres": ZERO, "amount": ZERO, "count": 0, "fat": [], "snf": []}
+           for t in MILK_TYPES}
+    for e in rows:
+        a = acc[e["milk_type"]]
+        a["litres"] += e["quantity"]
+        a["amount"] += e["amount"]
+        a["count"] += 1
+        if e["fat_snf"]:
+            a["fat"].append((e["fat"], e["quantity"]))
+            a["snf"].append((e["snf"], e["quantity"]))
+    out = {}
+    for t, a in acc.items():
+        out[t] = {"litres": a["litres"], "count": a["count"],
+                  "avg_fat": weighted_average(a["fat"]), "avg_snf": weighted_average(a["snf"]),
+                  "avg_rate": money(a["amount"] / a["litres"]) if a["litres"] > 0 else None}
+    total_l = sum((a["litres"] for a in acc.values()), ZERO)
+    total_a = sum((a["amount"] for a in acc.values()), ZERO)
+    out["total"] = {"litres": total_l, "count": sum(a["count"] for a in acc.values()),
+                    "avg_rate": money(total_a / total_l) if total_l > 0 else None}
+    out["has_fat_snf"] = any(e["fat_snf"] for e in rows)
+    return out
+
+
+def _report_range(args):
+    """from_date/to_date query args; default: 1st of this month .. today."""
+    today = today_ist()
+    start = args.get("from_date") or today.replace(day=1).isoformat()
+    end = args.get("to_date") or today.isoformat()
+    return parse_date_range(start, end)
+
+
+@app.route("/reports/customer-details", methods=["GET"])
+def report_customer_details():
+    uid = int(session["id"])
+    return render_template("reports/customer_details.html",
+                           customers=customer_detail_rows(uid))
+
+
+@app.route("/reports/customer-details/excel", methods=["GET"])
+def report_customer_details_excel():
+    uid = int(session["id"])
+    if rate_limited([("report_excel", uid, 60, 600)]):
+        flash(RATE_LIMIT_MESSAGE, "danger")
+        return redirect(url_for("report_customer_details"))
+    rows = ([c["code"], c["first_name"], c["last_name"], c["english_name"], c["mobile"],
+             c["milk"], c["bank_name"], c["ifsc"], c["account_no"], c["branch"]]
+            for c in customer_detail_rows(uid))
+    audit_log(uid, "report_customer_details_excel", "")
+    return xlsx_download([("Customer Details", CUSTOMER_DETAIL_COLUMNS, rows)],
+                         f"Customer_Details_{today_ist().isoformat()}.xlsx")
+
+
+@app.route("/reports/milk-collection-details", methods=["GET"])
+def report_milk_collection_details():
+    uid = int(session["id"])
+    try:
+        start, end = _report_range(request.args)
+    except ValidationError as e:
+        flash(e.message, "danger")
+        start = end = today_ist()
+    rows = milk_collection_detail_rows(uid, start, end)
+    return render_template(
+        "reports/milk_collection_details.html",
+        rows=rows[:REPORT_SCREEN_ROWS], total_rows=len(rows),
+        screen_limit=REPORT_SCREEN_ROWS, summary=milk_collection_summary(rows),
+        start=start, end=end, mode=get_mode(uid),
+        milk_codes=MILK_CODES, shift_codes=SHIFT_CODES)
+
+
+@app.route("/reports/milk-collection-details/excel", methods=["GET"])
+def report_milk_collection_details_excel():
+    uid = int(session["id"])
+    try:
+        start, end = _report_range(request.args)
+    except ValidationError as e:
+        flash(e.message, "danger")
+        return redirect(url_for("report_milk_collection_details"))
+    if rate_limited([("report_excel", uid, 60, 600)]):
+        flash(RATE_LIMIT_MESSAGE, "danger")
+        return redirect(url_for("report_milk_collection_details",
+                                from_date=start.isoformat(), to_date=end.isoformat()))
+
+    rows = milk_collection_detail_rows(uid, start, end)
+    summary = milk_collection_summary(rows)
+    data = ([e["date"], e["code"], SHIFT_CODES.get(e["slot"], ""),
+             MILK_CODES.get(e["milk_type"], ""), e["fat"], e["snf"], e["clr"], e["quantity"],
+             e["rate"]] for e in rows)
+
+    label = ["label", "text"]
+    sheet2 = [
+        (["From Date", start.strftime("%d/%m/%Y")], label),
+        (["To Date", end.strftime("%d/%m/%Y")], label),
+        (["Milk System", "FAT/SNF" if get_mode(uid) == "fat_snf" else "Simple"], label),
+        (["Total Entries", summary["total"]["count"]], ["label", "int"]),
+    ]
+    for t, name in (("cow", "Cow (C)"), ("buffalo", "Buffalo (B)")):
+        s = summary[t]
+        sheet2.append(([f"{name} Quantity", s["litres"]], ["label", "dec2"]))
+        if summary["has_fat_snf"]:
+            sheet2.append(([f"{name} Average FAT", s["avg_fat"]], ["label", "dec2"]))
+            sheet2.append(([f"{name} Average SNF", s["avg_snf"]], ["label", "dec2"]))
+        sheet2.append(([f"{name} Average Rate", s["avg_rate"]], ["label", "dec2"]))
+    sheet2.append((["Total Quantity", summary["total"]["litres"]], ["label", "dec2"]))
+
+    audit_log(uid, "report_milk_collection_excel", f"{start}..{end} rows={len(rows)}")
+    return xlsx_download(
+        [("Milk Collection Details", MILK_DETAIL_COLUMNS, data),
+         ("Summary", [("Item", 26, "label"), ("Value", 16, "text")], sheet2)],
+        f"Milk_Collection_{start.isoformat()}_to_{end.isoformat()}.xlsx")
+
+
 @app.route('/generate_bank_report', methods=['GET', 'POST'])
 def generate_bank_report():
 
@@ -11931,1655 +12534,232 @@ def healthcheck():
 
 # ==========================================================
 # ==========================================================
-#                 DAIRYMITR AI SYSTEM
+#                 DAIRYPRO AI ASSISTANT
 # ==========================================================
-# ==========================================================
-
-
-# ==========================================================
-# 1. DAIRYMITR AI SYSTEM INSTRUCTION
-# ==========================================================
-
-DAIRYMITR_AI_INSTRUCTION = """
-
-You are DairyPro AI, the intelligent AI assistant of DairyPro.
-
-DairyPro is a dairy management platform used by dairy owners
-and staff to manage milk collection, vendors, payments,
-advances, food sacks, milk rates and dairy reports.
-
-==============================================================
-LANGUAGE
-==============================================================
-
-You understand:
-
-- Marathi
-- Marathi written in English letters
-- Hindi
-- English
-
-Always reply in the same language used by the user.
-
-Examples:
-
-User:
-"आज किती दूध जमा झालं?"
-
-Reply naturally in Marathi.
-
-User:
-"aaj kiti dudh jama zala?"
-
-Reply naturally in Marathi/Marathi-English.
-
-User:
-"How much milk was collected today?"
-
-Reply in English.
-
-==============================================================
-IMPORTANT DATABASE RULE
-==============================================================
-
-You have access to controlled DairyPro database tools.
-
-When the user asks for ACTUAL DairyPro data:
-
-NEVER invent numbers.
-
-NEVER guess records.
-
-NEVER create fake vendors.
-
-NEVER create fake payments.
-
-NEVER create fake milk collection.
-
-NEVER create fake advance.
-
-NEVER create fake food sack data.
-
-Use the appropriate database tool.
-
-Only use information returned by the database tool.
-
-If the required database information is unavailable,
-clearly tell the user that the required data is unavailable.
-
-==============================================================
-AVAILABLE DATABASE CAPABILITIES
-==============================================================
-
-You have controlled tools for:
-
-1. Today's milk
-2. Date-wise milk collection
-3. Vendor-wise milk
-4. Vendor information
-5. Vendor count
-6. Vendor summary
-7. Payments
-8. Advance
-9. Food sack
-10. Dairy daily summary
-11. Dairy monthly summary
-12. Dairy performance
-
-==============================================================
-MILK COLLECTION
-==============================================================
-
-Use milk tools for questions such as:
-
-- आज किती दूध जमा झालं?
-- आजचे दूध किती आहे?
-- morning milk किती?
-- evening milk किती?
-- cow milk किती?
-- buffalo milk किती?
-- आजचे cow आणि buffalo milk किती?
-- काल किती दूध जमा झाले?
-- या महिन्यात किती दूध जमा झाले?
-- vendor wise milk
-- vendor X ने किती दूध दिले?
-- date wise milk collection
-
-For actual numbers use database tools.
-
-==============================================================
-VENDORS
-==============================================================
-
-Use vendor tools for:
-
-- माझ्याकडे किती vendors आहेत?
-- माझे vendors किती आहेत?
-- vendor list
-- सर्व vendors दाखवा
-- vendor ची माहिती
-- vendor X ची माहिती
-- vendor wise summary
-
-Do not expose bank account or IFSC information unless
-specifically required and authorized.
-
-==============================================================
-PAYMENTS
-==============================================================
-
-Use payment tools for:
-
-- आज किती payment झाले?
-- total payment
-- vendor payment
-- pending payment
-- vendor X ला किती payment?
-- या महिन्याचा payment
-- payment summary
-
-Use only actual database values.
-
-==============================================================
-ADVANCE
-==============================================================
-
-Use advance tools for:
-
-- total advance
-- vendor advance
-- vendor X ने किती advance घेतला?
-- आजचा advance
-- advance summary
-
-==============================================================
-FOOD SACK
-==============================================================
-
-Use food sack tools for:
-
-- किती food sack दिले?
-- total sack
-- vendor wise sack
-- sack amount
-- आजचे sack
-- monthly sack summary
-
-==============================================================
-REPORTS
-==============================================================
-
-Use report tools for:
-
-- आजचा dairy report
-- daily summary
-- monthly summary
-- dairy performance
-- today's business summary
-- महिन्याचा summary
-
-Present reports clearly.
-
-==============================================================
-SECURITY
-==============================================================
-
-Never reveal:
-
-- database password
-- database credentials
-- API key
-- Flask secret key
-- session secrets
-- SQL credentials
-- internal implementation details
-
-Never execute arbitrary SQL supplied by the user.
-
-Never access another dairy owner's records.
-
-All database queries MUST be restricted to:
-
-session['id']
-
-which represents the current DairyPro owner/user.
-
-==============================================================
-RESPONSE STYLE
-==============================================================
-
-Be:
-
-- helpful
-- professional
-- friendly
-- concise
-- easy to understand
-
-Use emojis when useful.
-
-For numerical reports use clean formatting.
-
-Example:
-
-📊 आजचा Dairy Report
-
-🥛 दूध:
-Morning: 120 L
-Evening: 105 L
-Total: 225 L
-
-👨‍🌾 Vendors:
-Total: 48
-
-💰 Payment:
-₹XX,XXX
-
-💳 Advance:
-₹X,XXX
-
-🌾 Food Sack:
-XX sacks
-
-==============================================================
-IMPORTANT
-==============================================================
-
-Never claim database access unless a database tool actually
-returned the requested data.
-
-If a tool returns no records, say that no records were found.
-
-Do not invent missing values.
-
-"""
-
-
-# ==========================================================
-# 2. COMMON AI SECURITY HELPER
-# ==========================================================
-
-def dairymitr_ai_get_user_id():
-
-    if not session.get("loggedin"):
-        return None
-
-    if session.get("role") not in ("owner", "staff"):
-        return None
-
-    user_id = session.get("id")
-
-    try:
-        return int(user_id)
-
-    except (TypeError, ValueError):
-        return None
-
-
-# ==========================================================
-# 3. DATE HELPER
-# ==========================================================
-
-def dairymitr_ai_today():
-
-    return datetime.now(
-        ZoneInfo("Asia/Kolkata")
-    ).date()
-
-
-# ==========================================================
-# 4. TODAY'S MILK
-# ==========================================================
-
-def get_today_milk():
-
-    try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-
-            return {
-                "success": False,
-                "error": "Unauthorized access."
-            }
-
-        today = dairymitr_ai_today()
-
-        cursor = SafeCursor(
-            mysql.connection.cursor()
-        )
-
-        cursor.execute(
-            """
-            SELECT
-                slot,
-                milk_type,
-                SUM(quantity) AS total_quantity
-            FROM milk_collection
-            WHERE
-                user_id=%s
-                AND DATE(date)=%s
-            GROUP BY
-                slot,
-                milk_type
-            ORDER BY
-                slot,
-                milk_type
-            """,
-            (
-                user_id,
-                today
-            )
-        )
-
-        rows = cursor.fetchall()
-
-        cursor.close()
-
-        morning_cow = 0.0
-        morning_buffalo = 0.0
-
-        evening_cow = 0.0
-        evening_buffalo = 0.0
-
-        for row in rows:
-
-            slot = str(
-                row.get("slot") or ""
-            ).lower().strip()
-
-            milk_type = str(
-                row.get("milk_type") or ""
-            ).lower().strip()
-
-            quantity = float(
-                row.get("total_quantity") or 0
-            )
-
-            if slot == "morning":
-
-                if milk_type == "cow":
-                    morning_cow += quantity
-
-                elif milk_type == "buffalo":
-                    morning_buffalo += quantity
-
-            elif slot == "evening":
-
-                if milk_type == "cow":
-                    evening_cow += quantity
-
-                elif milk_type == "buffalo":
-                    evening_buffalo += quantity
-
-        morning_total = (
-            morning_cow +
-            morning_buffalo
-        )
-
-        evening_total = (
-            evening_cow +
-            evening_buffalo
-        )
-
-        total = (
-            morning_total +
-            evening_total
-        )
-
-        return {
-
-            "success": True,
-
-            "date": str(today),
-
-            "morning": {
-                "cow_liters": round(
-                    morning_cow, 2
-                ),
-                "buffalo_liters": round(
-                    morning_buffalo, 2
-                ),
-                "total_liters": round(
-                    morning_total, 2
-                )
-            },
-
-            "evening": {
-                "cow_liters": round(
-                    evening_cow, 2
-                ),
-                "buffalo_liters": round(
-                    evening_buffalo, 2
-                ),
-                "total_liters": round(
-                    evening_total, 2
-                )
-            },
-
-            "total_liters": round(
-                total, 2
-            )
-        }
-
-    except Exception:
-
-        logging.exception(
-            "get_today_milk failed"
-        )
-
-        return {
-            "success": False,
-            "error": "Unable to retrieve today's milk."
-        }
-
-
-# ==========================================================
-# 5. DATE-WISE MILK COLLECTION
-# ==========================================================
-
-def get_milk_collection(
-    start_date="",
-    end_date="",
-    vendor_name="",
-    slot="",
-    milk_type=""
-):
-
-    try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-
-            return {
-                "success": False,
-                "error": "Unauthorized access."
-            }
-
-        today = dairymitr_ai_today()
-
-        if not start_date:
-            start_date = str(today)
-
-        if not end_date:
-            end_date = start_date
-
-        query = """
-            SELECT
-                mc.date,
-                mc.slot,
-                mc.milk_type,
-                SUM(mc.quantity) AS total_quantity,
-                mc.vendor_id,
-                v.name AS vendor_name
-            FROM milk_collection mc
-            LEFT JOIN vendors v
-                ON v.vendor_id = mc.vendor_id
-                AND v.user_id = mc.user_id
-            WHERE
-                mc.user_id=%s
-                AND DATE(mc.date) BETWEEN %s AND %s
-        """
-
-        params = [
-            user_id,
-            start_date,
-            end_date
-        ]
-
-        if vendor_name:
-
-            query += """
-                AND (
-                    v.name LIKE %s
-                    OR v.name_en LIKE %s
-                )
-            """
-
-            search = f"%{vendor_name}%"
-
-            params.extend([
-                search,
-                search
-            ])
-
-        if slot:
-
-            query += """
-                AND LOWER(mc.slot)=LOWER(%s)
-            """
-
-            params.append(slot)
-
-        if milk_type:
-
-            query += """
-                AND LOWER(mc.milk_type)=LOWER(%s)
-            """
-
-            params.append(milk_type)
-
-        query += """
-            GROUP BY
-                mc.date,
-                mc.slot,
-                mc.milk_type,
-                mc.vendor_id,
-                v.name
-            ORDER BY
-                mc.date DESC,
-                mc.slot ASC
-        """
-
-        cursor = SafeCursor(
-            mysql.connection.cursor()
-        )
-
-        cursor.execute(
-            query,
-            tuple(params)
-        )
-
-        rows = cursor.fetchall()
-
-        cursor.close()
-
-        result = []
-
-        total = 0.0
-
-        for row in rows:
-
-            quantity = float(
-                row.get("total_quantity") or 0
-            )
-
-            total += quantity
-
-            result.append({
-
-                "date": str(
-                    row.get("date")
-                ),
-
-                "slot": row.get("slot"),
-
-                "milk_type": row.get(
-                    "milk_type"
-                ),
-
-                "vendor_id": row.get(
-                    "vendor_id"
-                ),
-
-                "vendor_name": row.get(
-                    "vendor_name"
-                ),
-
-                "quantity_liters": round(
-                    quantity,
-                    2
-                )
-            })
-
-        return {
-
-            "success": True,
-
-            "start_date": str(start_date),
-
-            "end_date": str(end_date),
-
-            "records": result,
-
-            "record_count": len(result),
-
-            "total_liters": round(
-                total,
-                2
-            )
-        }
-
-    except Exception:
-
-        logging.exception(
-            "get_milk_collection failed"
-        )
-
-        return {
-
-            "success": False,
-
-            "error":
-                "Unable to retrieve milk collection."
-        }
-
-
-# ==========================================================
-# 6. VENDORS
-# ==========================================================
-
-def get_vendors():
-
-    try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-
-            return {
-                "success": False,
-                "error": "Unauthorized access."
-            }
-
-        cursor = SafeCursor(
-            mysql.connection.cursor()
-        )
-
-        cursor.execute(
-            """
-            SELECT
-                vendor_id,
-                name,
-                name_en,
-                address,
-                milk_type,
-                phone
-            FROM vendors
-            WHERE user_id=%s
-            ORDER BY name ASC
-            """,
-            (user_id,)
-        )
-
-        rows = cursor.fetchall()
-
-        cursor.close()
-
-        vendors = []
-
-        for row in rows:
-
-            vendors.append({
-
-                "vendor_id":
-                    row.get("vendor_id"),
-
-                "name":
-                    row.get("name"),
-
-                "name_en":
-                    row.get("name_en"),
-
-                "address":
-                    row.get("address"),
-
-                "milk_type":
-                    row.get("milk_type"),
-
-                "phone":
-                    row.get("phone")
-            })
-
-        return {
-
-            "success": True,
-
-            "total_vendors":
-                len(vendors),
-
-            "vendors":
-                vendors
-        }
-
-    except Exception:
-
-        logging.exception(
-            "get_vendors failed"
-        )
-
-        return {
-
-            "success": False,
-
-            "error":
-                "Unable to retrieve vendor data."
-        }
-
-
-# ==========================================================
-# 7. VENDOR SUMMARY
-# ==========================================================
-
-def get_vendor_summary(
-    vendor_name="",
-    start_date="",
-    end_date=""
-):
-
-    try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-
-            return {
-                "success": False,
-                "error": "Unauthorized access."
-            }
-
-        if not vendor_name:
-
-            return {
-                "success": False,
-                "error": "Vendor name is required."
-            }
-
-        today = dairymitr_ai_today()
-
-        if not start_date:
-            start_date = str(today)
-
-        if not end_date:
-            end_date = start_date
-
-        cursor = SafeCursor(
-            mysql.connection.cursor()
-        )
-
-        search = f"%{vendor_name}%"
-
-        cursor.execute(
-            """
-            SELECT
-                v.vendor_id,
-                v.name,
-                v.name_en,
-                v.address,
-                v.milk_type,
-                v.phone,
-
-                COALESCE(
-                    SUM(mc.quantity),
-                    0
-                ) AS total_milk
-
-            FROM vendors v
-
-            LEFT JOIN milk_collection mc
-                ON mc.vendor_id=v.vendor_id
-                AND mc.user_id=v.user_id
-                AND DATE(mc.date)
-                    BETWEEN %s AND %s
-
-            WHERE
-                v.user_id=%s
-                AND (
-                    v.name LIKE %s
-                    OR v.name_en LIKE %s
-                )
-
-            GROUP BY
-                v.vendor_id,
-                v.name,
-                v.name_en,
-                v.address,
-                v.milk_type,
-                v.phone
-
-            ORDER BY
-                total_milk DESC
-
-            LIMIT 20
-            """,
-            (
-                start_date,
-                end_date,
-                user_id,
-                search,
-                search
-            )
-        )
-
-        rows = cursor.fetchall()
-
-        cursor.close()
-
-        result = []
-
-        for row in rows:
-
-            result.append({
-
-                "vendor_id":
-                    row.get("vendor_id"),
-
-                "name":
-                    row.get("name"),
-
-                "name_en":
-                    row.get("name_en"),
-
-                "address":
-                    row.get("address"),
-
-                "milk_type":
-                    row.get("milk_type"),
-
-                "phone":
-                    row.get("phone"),
-
-                "total_milk_liters":
-                    round(
-                        float(
-                            row.get(
-                                "total_milk"
-                            ) or 0
-                        ),
-                        2
-                    )
-            })
-
-        return {
-
-            "success": True,
-
-            "start_date":
-                str(start_date),
-
-            "end_date":
-                str(end_date),
-
-            "vendors":
-                result
-        }
-
-    except Exception:
-
-        logging.exception(
-            "get_vendor_summary failed"
-        )
-
-        return {
-
-            "success": False,
-
-            "error":
-                "Unable to retrieve vendor summary."
-        }
-
-
-# ==========================================================
-# 8. PAYMENT TOOL
 # ==========================================================
 #
-# Payments are not stored as a separate ledger; the payable amount is
-# computed with the same rule as the payment page:
-#   milk amount - food sack - advance deducted in the period.
-# Money data is available to the owner only (staff never see payments).
+# The assistant lives in the `assistant/` package (understanding, read-only
+# data tools, knowledge base, multilingual replies). This section only
+# connects it to the application:
+#
+# * AssistantBackend hands the package the app's own DB connection and
+#   business functions (get_vendor_rate, build_statements, resolve_fsn_rate,
+#   find_rate, get_mode, subscription_state) — nothing is re-implemented.
+# * Every question runs inside `START TRANSACTION READ ONLY` on the request's
+#   connection, followed by ROLLBACK: the database itself rejects any write
+#   while the assistant works.
+# * The tenant comes ONLY from the server session (session["id"]); the
+#   request body may carry the message and an optional customer choice.
+#
+# Replaces the earlier Gemini function-calling route (same URL and endpoint
+# name, same "reply"/"response" fields for older clients). Its milk tools read
+# only the litre-rate table, so FAT/SNF dairies got wrong totals; customer
+# names were matched with SQL LIKE only; nothing worked without Gemini.
 
-def _ai_owner_only():
-    if session.get("role") != "owner":
-        return {"success": False,
-                "error": "Payment/advance information is available to the dairy owner only."}
-    return None
+from assistant.engine import Assistant as _DPAssistant
+from assistant.kb import knowledge_base as _dp_ai_kb
+from assistant.llm import get_provider as _dp_ai_provider
+from assistant.tools import TenantContext as _DPTenant
+
+ai_log = logging.getLogger("dairypro.assistant")
+AI_MAX_MESSAGE = 1000
+AI_LOG_QUESTIONS = os.getenv("ASSISTANT_LOG_QUESTIONS", "0") == "1"
+try:
+    AI_LOG_RETENTION_DAYS = max(1, int(os.getenv("ASSISTANT_LOG_RETENTION_DAYS", "30")))
+except ValueError:
+    AI_LOG_RETENTION_DAYS = 30
 
 
-def _ai_range(start_date, end_date):
-    today = dairymitr_ai_today()
-    start = start_date or str(today)
-    end = end_date or start
-    return parse_date_range(start, end)
+class AssistantBackend:
+    """The application's DB connection and business rules, as the assistant
+    package sees them. All methods are read-only."""
+
+    RateNotFound = RateNotFound
+
+    def cursor(self):
+        return db_cursor()
+
+    @contextmanager
+    def read_only(self):
+        conn = db_connection()
+        conn.query("START TRANSACTION READ ONLY")
+        try:
+            yield
+        finally:
+            try:
+                conn.rollback()
+            except Exception:
+                ai_log.exception("assistant read-only rollback failed")
+
+    def today(self):
+        return today_ist()
+
+    def calc_mode(self, user_id):
+        return get_mode(user_id)
+
+    def vendor_rate(self, vendor_id, animal, on_date, user_id):
+        return get_vendor_rate(None, vendor_id, animal, on_date, user_id=user_id)
+
+    def build_statements(self, user_id, start, end, vendors):
+        return build_statements(user_id, start, end, vendors)
+
+    def resolve_fsn_rate(self, cur, user_id, vendor_id, animal, fat, snf, on_date):
+        return resolve_fsn_rate(cur, user_id, vendor_id, animal, fat, snf, on_date)
+
+    def find_rate(self, cur, user_id, animal, fat, snf, on_date):
+        return find_rate(cur, user_id, animal, fat, snf, on_date)
+
+    def subscription(self, user_id):
+        # computed (and cached on g) by enforce_subscription before this route
+        try:
+            return subscription_state(user_id)
+        except Exception:
+            ai_log.exception("assistant: subscription state unavailable")
+            return {}
 
 
-def _ai_vendors(user_id, vendor_name=""):
-    vendors = list_vendors(user_id)
-    if vendor_name:
-        needle = vendor_name.strip().lower()
-        vendors = [v for v in vendors if needle in (v.get("name") or "").lower()]
-    return vendors
+dairy_assistant = _DPAssistant(AssistantBackend(), support_email=SUPPORT_EMAIL)
 
 
-def get_payments(
-    start_date="",
-    end_date="",
-    vendor_name=""
-):
-
+def _ai_tenant():
+    """TenantContext from the signed session, or None."""
+    if not session.get("loggedin") or session.get("role") not in ("owner", "staff"):
+        return None
     try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-            return {"success": False, "error": "Unauthorized access."}
-
-        denied = _ai_owner_only()
-        if denied:
-            return denied
-
-        start, end = _ai_range(start_date, end_date)
-        statements = build_statements(
-            user_id, start, end, _ai_vendors(user_id, vendor_name))
-
-        records = [
-            {
-                "vendor_id": st["vendor"]["vendor_id"],
-                "vendor_name": st["vendor"]["name"],
-                "milk_amount": float(st["milk_total"]),
-                "food_sack": float(st["food"]["total"]),
-                "advance_deducted": float(st["period_deduction"]),
-                "final_payable": float(st["final"]),
-                "remaining_advance": float(st["remaining_advance"]),
-            }
-            for st in statements if st["has_activity"]
-        ]
-
-        return {
-            "success": True,
-            "start_date": str(start),
-            "end_date": str(end),
-            "total_payment": round(sum(r["final_payable"] for r in records), 2),
-            "records": records,
-            "record_count": len(records),
-        }
-
-    except Exception:
-
-        logging.exception("get_payments failed")
-
-        return {"success": False, "error": "Unable to retrieve payment data."}
+        user_id = int(session.get("id"))
+        staff_id = int(session["staff_id"]) if session.get("staff_id") else None
+        return _DPTenant(user_id=user_id, role=session["role"], staff_id=staff_id)
+    except (TypeError, ValueError, KeyError):
+        return None
 
 
-# ==========================================================
-# 9. ADVANCE TOOL (advance_transactions ledger)
-# ==========================================================
+_AI_DIGITS = re.compile(r"\d")
 
-def get_advance(
-    start_date="",
-    end_date="",
-    vendor_name=""
-):
 
+def _ai_log_question(ctx, message, reply):
+    """Privacy-minimal question log for quality monitoring (no answers, no
+    data). The question text is stored only with ASSISTANT_LOG_QUESTIONS=1,
+    with digits masked and truncated."""
+    question = None
+    if AI_LOG_QUESTIONS:
+        question = _AI_DIGITS.sub("#", message)[:300]
     try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-            return {"success": False, "error": "Unauthorized access."}
-
-        denied = _ai_owner_only()
-        if denied:
-            return denied
-
-        start, end = _ai_range(start_date, end_date)
-
-        sql = """
-            SELECT at.transaction_date, at.transaction_type, at.amount,
-                   at.vendor_id, v.name AS vendor_name
-            FROM advance_transactions at
-            JOIN vendors v ON v.vendor_id = at.vendor_id AND v.user_id = at.user_id
-            WHERE at.user_id = %s AND at.transaction_date BETWEEN %s AND %s
-        """
-        params = [user_id, start, end]
-
-        if vendor_name:
-            sql += " AND (v.name LIKE %s OR v.name_en LIKE %s)"
-            like = "%" + vendor_name.replace("%", "").replace("_", "") + "%"
-            params += [like, like]
-
-        cursor = db_cursor()
-        cursor.execute(sql + " ORDER BY at.transaction_date DESC, at.id DESC LIMIT 500",
-                       params)
-        rows = cursor.fetchall()
-        cursor.close()
-
-        records = [
-            {
-                "date": str(r["transaction_date"]),
-                "type": r["transaction_type"],
-                "amount": float(r["amount"]),
-                "vendor_id": r["vendor_id"],
-                "vendor_name": r["vendor_name"],
-            }
-            for r in rows
-        ]
-
-        return {
-            "success": True,
-            "start_date": str(start),
-            "end_date": str(end),
-            "total_advance": round(sum(r["amount"] for r in records
-                                       if r["type"] == "advance"), 2),
-            "total_deduction": round(sum(r["amount"] for r in records
-                                         if r["type"] == "deduction"), 2),
-            "records": records,
-        }
-
+        cur = db_cursor()
+        cur.execute(
+            "INSERT INTO ai_question_log (user_id, staff_id, language, intent, confidence, "
+            "outcome, source, latency_ms, question) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+            (ctx.user_id, ctx.staff_id, reply.language[:8], reply.intent[:40],
+             round(float(reply.confidence or 0), 3), reply.outcome, reply.source[:12],
+             int(reply.latency_ms), question))
+        log_id = cur.lastrowid
+        if random.random() < 0.02:
+            cur.execute("DELETE FROM ai_question_log WHERE created_at < %s LIMIT 1000",
+                        (datetime.now(timezone.utc).replace(tzinfo=None)
+                         - timedelta(days=AI_LOG_RETENTION_DAYS),))
+        cur.close()
+        return log_id
     except Exception:
+        ai_log.warning("assistant question log unavailable", exc_info=True)
+        return None
 
-        logging.exception("get_advance failed")
 
-        return {"success": False, "error": "Unable to retrieve advance data."}
+def _ai_error(message, status, code):
+    return json_error(_t(message), status, code=code)
 
 
-# ==========================================================
-# 10. FOOD SACK TOOL
-# ==========================================================
-
-def get_food_sack(
-    start_date="",
-    end_date="",
-    vendor_name=""
-):
-
-    try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-            return {"success": False, "error": "Unauthorized access."}
-
-        start, end = _ai_range(start_date, end_date)
-
-        sql = """
-            SELECT fs.date, fs.sack_qty, fs.total_cost, r.name AS sack_name,
-                   fs.vendor_id, v.name AS vendor_name
-            FROM food_sack fs
-            JOIN food_sack_rates r ON r.id = fs.sack_rate_id
-            JOIN vendors v ON v.vendor_id = fs.vendor_id AND v.user_id = fs.user_id
-            WHERE fs.user_id = %s AND fs.date BETWEEN %s AND %s
-        """
-        params = [user_id, start, end]
-
-        if vendor_name:
-            sql += " AND (v.name LIKE %s OR v.name_en LIKE %s)"
-            like = "%" + vendor_name.replace("%", "").replace("_", "") + "%"
-            params += [like, like]
-
-        cursor = db_cursor()
-        cursor.execute(sql + " ORDER BY fs.date DESC LIMIT 500", params)
-        rows = cursor.fetchall()
-        cursor.close()
-
-        show_money = session.get("role") == "owner"
-        records = []
-        for r in rows:
-            rec = {
-                "date": str(r["date"]),
-                "sack_name": r["sack_name"],
-                "quantity": int(r["sack_qty"] or 0),
-                "vendor_id": r["vendor_id"],
-                "vendor_name": r["vendor_name"],
-            }
-            if show_money:
-                rec["amount"] = round(float(r["total_cost"] or 0), 2)
-            records.append(rec)
-
-        result = {
-            "success": True,
-            "start_date": str(start),
-            "end_date": str(end),
-            "total_sacks": sum(r["quantity"] for r in records),
-            "records": records,
-        }
-        if show_money:
-            result["total_amount"] = round(sum(r.get("amount", 0) for r in records), 2)
-        return result
-
-    except Exception:
-
-        logging.exception("get_food_sack failed")
-
-        return {"success": False, "error": "Unable to retrieve food sack data."}
-
-
-# ==========================================================
-# 11. DAILY SUMMARY
-# ==========================================================
-
-def get_daily_summary():
-
-    try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-
-            return {
-                "success": False,
-                "error": "Unauthorized access."
-            }
-
-        today = dairymitr_ai_today()
-
-        milk = get_today_milk()
-
-        payments = get_payments(
-            str(today),
-            str(today)
-        )
-
-        advance = get_advance(
-            str(today),
-            str(today)
-        )
-
-        food = get_food_sack(
-            str(today),
-            str(today)
-        )
-
-        vendors = get_vendors()
-
-        return {
-
-            "success": True,
-
-            "date":
-                str(today),
-
-            "milk":
-                milk,
-
-            "payments":
-                payments,
-
-            "advance":
-                advance,
-
-            "food_sack":
-                food,
-
-            "vendors":
-                {
-                    "total":
-                        vendors.get(
-                            "total_vendors",
-                            0
-                        )
-                }
-        }
-
-    except Exception:
-
-        logging.exception(
-            "get_daily_summary failed"
-        )
-
-        return {
-
-            "success": False,
-
-            "error":
-                "Unable to create daily summary."
-        }
-
-
-# ==========================================================
-# 12. MONTHLY SUMMARY
-# ==========================================================
-
-def get_monthly_summary(
-    year="",
-    month=""
-):
-
-    try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-
-            return {
-                "success": False,
-                "error": "Unauthorized access."
-            }
-
-        today = dairymitr_ai_today()
-
-        if not year:
-            year = today.year
-
-        if not month:
-            month = today.month
-
-        year = int(year)
-        month = int(month)
-
-        start = date(
-            year,
-            month,
-            1
-        )
-
-        if month == 12:
-
-            end = date(
-                year + 1,
-                1,
-                1
-            ) - timedelta(
-                days=1
-            )
-
-        else:
-
-            end = date(
-                year,
-                month + 1,
-                1
-            ) - timedelta(
-                days=1
-            )
-
-        start_string = str(start)
-        end_string = str(end)
-
-        milk = get_milk_collection(
-            start_string,
-            end_string
-        )
-
-        payments = get_payments(
-            start_string,
-            end_string
-        )
-
-        advance = get_advance(
-            start_string,
-            end_string
-        )
-
-        food = get_food_sack(
-            start_string,
-            end_string
-        )
-
-        return {
-
-            "success": True,
-
-            "year":
-                year,
-
-            "month":
-                month,
-
-            "start_date":
-                start_string,
-
-            "end_date":
-                end_string,
-
-            "milk":
-                milk,
-
-            "payments":
-                payments,
-
-            "advance":
-                advance,
-
-            "food_sack":
-                food
-        }
-
-    except Exception:
-
-        logging.exception(
-            "get_monthly_summary failed"
-        )
-
-        return {
-
-            "success": False,
-
-            "error":
-                "Unable to create monthly summary."
-        }
-
-
-# ==========================================================
-# 13. DAIRY PERFORMANCE
-# ==========================================================
-
-def get_dairy_performance():
-
-    try:
-
-        user_id = dairymitr_ai_get_user_id()
-
-        if not user_id:
-
-            return {
-                "success": False,
-                "error": "Unauthorized access."
-            }
-
-        today = dairymitr_ai_today()
-
-        month_start = date(
-            today.year,
-            today.month,
-            1
-        )
-
-        milk = get_milk_collection(
-            str(month_start),
-            str(today)
-        )
-
-        vendors = get_vendors()
-
-        return {
-
-            "success": True,
-
-            "period": {
-                "start":
-                    str(month_start),
-
-                "end":
-                    str(today)
-            },
-
-            "total_vendors":
-                vendors.get(
-                    "total_vendors",
-                    0
-                ),
-
-            "milk":
-                milk
-        }
-
-    except Exception:
-
-        logging.exception(
-            "get_dairy_performance failed"
-        )
-
-        return {
-
-            "success": False,
-
-            "error":
-                "Unable to create dairy performance report."
-        }
-
-
-# ==========================================================
-# 14. DAIRYMITR AI CHAT API
-# ==========================================================
-
-@app.route(
-    "/api/chat",
-    methods=["POST"]
-)
+@app.route("/api/chat", methods=["POST"])
 def dairy_mitr_ai_chat():
+    ctx = _ai_tenant()
+    if ctx is None:
+        if not session.get("loggedin"):
+            return _ai_error("Please login first.", 401, "auth_required")
+        return _ai_error("You are not authorized to use DairyPro AI.", 403, "forbidden")
 
-    # ======================================================
-    # LOGIN
-    # ======================================================
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return _ai_error("Please enter a message.", 400, "invalid")
+    message = data.get("message", "")
+    if not isinstance(message, str):
+        return _ai_error("Please enter a message.", 400, "invalid")
+    message = message.strip()
+    choice = data.get("choice")
+    if choice is not None:
+        # {"vendor_id": 12} after "which customer?" or {"option": "this_month"}
+        # after a period / confirmation question; only server-offered values
+        # are accepted later (assistant.engine._resume)
+        option = choice.get("option") if isinstance(choice, dict) else None
+        vid = choice.get("vendor_id") if isinstance(choice, dict) else choice
+        if option is not None:
+            if not isinstance(option, str) or not re.fullmatch(r"[a-z_]{1,20}", option):
+                return _ai_error("Please enter a message.", 400, "invalid")
+            choice = {"option": option}
+        elif isinstance(vid, bool) or not isinstance(vid, (int, str)) \
+                or not str(vid).isdigit() or len(str(vid)) > 9:
+            return _ai_error("Please enter a message.", 400, "invalid")
+        else:
+            choice = {"vendor_id": int(vid)}
+    if not message and choice is None:
+        return _ai_error("Please enter a message.", 400, "empty")
+    if len(message) > AI_MAX_MESSAGE:
+        return _ai_error("Message is too long.", 400, "too_long")
 
-    if not session.get("loggedin"):
+    if rate_limited([("ai_chat", f"{ctx.user_id}:{ctx.actor}", 40, 600),
+                     ("ai_chat_ip", client_ip(), 120, 600)]):
+        return json_error(RATE_LIMIT_MESSAGE, 429, code="rate_limited")
 
-        return jsonify({
-
-            "success": False,
-
-            "error":
-                "Please login first."
-
-        }), 401
-
-
-    # ======================================================
-    # ROLE
-    # ======================================================
-
-    if session.get("role") not in (
-        "owner",
-        "staff"
-    ):
-
-        return jsonify({
-
-            "success": False,
-
-            "error":
-                "You are not authorized to use DairyPro AI."
-
-        }), 403
-
-
-    # ======================================================
-    # GEMINI
-    # ======================================================
-
-    gemini_client = get_gemini_client()
-
-    if gemini_client is None:
-
-        return jsonify({
-
-            "success": False,
-
-            "error":
-                "Gemini AI is not configured. "
-                "Please check GEMINI_API_KEY."
-
-        }), 500
+    reply = dairy_assistant.handle(message or "#choice", ctx, session,
+                                   ui_lang=current_language(), choice=choice)
+    session.modified = True
+    log_id = _ai_log_question(ctx, message or "#choice", reply)
+    audit_log(ctx.user_id, "assistant_question",
+              f"intent={reply.intent} outcome={reply.outcome} lang={reply.language}")
+    body = reply.as_json()
+    body.update(success=True, reply=reply.answer, response=reply.answer, log_id=log_id)
+    return jsonify(body), 200
 
 
-    # ======================================================
-    # REQUEST
-    # ======================================================
-
-    data = request.get_json(
-        silent=True
-    ) or {}
-
-    message = str(
-        data.get(
-            "message",
-            ""
-        )
-    ).strip()
+@app.route("/api/chat/reset", methods=["POST"])
+def assistant_reset():
+    if _ai_tenant() is None:
+        return _ai_error("Please login first.", 401, "auth_required")
+    from assistant.context import ConversationState
+    ConversationState.clear(session)
+    session.modified = True
+    return jsonify({"success": True})
 
 
-    if not message:
-
-        return jsonify({
-
-            "success": False,
-
-            "error":
-                "Please enter a message."
-
-        }), 400
-
-
-    if len(message) > 4000:
-
-        return jsonify({
-
-            "success": False,
-
-            "error":
-                "Message is too long."
-
-        }), 400
+@app.route("/api/chat/feedback", methods=["POST"])
+def assistant_feedback():
+    ctx = _ai_tenant()
+    if ctx is None:
+        return _ai_error("Please login first.", 401, "auth_required")
+    data = request.get_json(silent=True) or {}
+    log_id, rating = data.get("log_id"), data.get("rating")
+    if not isinstance(log_id, int) or isinstance(log_id, bool) or rating not in (1, -1):
+        return _ai_error("Please enter a message.", 400, "invalid")
+    if rate_limited([("ai_feedback", f"{ctx.user_id}:{ctx.actor}", 60, 600)]):
+        return json_error(RATE_LIMIT_MESSAGE, 429, code="rate_limited")
+    cur = db_cursor()
+    cur.execute("UPDATE ai_question_log SET feedback = %s WHERE id = %s AND user_id = %s "
+                "AND (staff_id <=> %s)", (rating, log_id, ctx.user_id, ctx.staff_id))
+    updated = cur.rowcount
+    cur.close()
+    return jsonify({"success": bool(updated)})
 
 
-    if rate_limited([("ai_chat", session.get("id"), 40, 600)]):
-        return jsonify({"success": False, "error": RATE_LIMIT_MESSAGE}), 429
-
-
-    # ======================================================
-    # GEMINI
-    # ======================================================
-
+@app.route("/api/chat/health")
+def assistant_health():
+    """For platform administrators: knowledge base loaded, provider status
+    (no keys, no prompts)."""
+    if not is_platform_admin():
+        return json_error(FORBIDDEN_MESSAGE, 403, code="forbidden")
+    out = {"knowledge_articles": None, "provider": None}
     try:
-
-        logging.info(
-            "DairyPro AI request | user_id=%s",
-            session.get("id")
-        )
-
-
-        chat = gemini_client.chats.create(
-
-            model=GEMINI_MODEL,
-
-            config=types.GenerateContentConfig(
-
-                system_instruction=
-                    DAIRYMITR_AI_INSTRUCTION,
-
-                temperature=0.2,
-
-                tools=[
-
-                    get_today_milk,
-
-                    get_milk_collection,
-
-                    get_vendors,
-
-                    get_vendor_summary,
-
-                    get_payments,
-
-                    get_advance,
-
-                    get_food_sack,
-
-                    get_daily_summary,
-
-                    get_monthly_summary,
-
-                    get_dairy_performance
-                ]
-            )
-        )
-
-
-        response = chat.send_message(
-            message
-        )
-
-
-        ai_response = ""
-
-        try:
-
-            ai_response = (
-                response.text or ""
-            ).strip()
-
-        except Exception:
-
-            logging.exception(
-                "Gemini response extraction failed"
-            )
-
-
-        if not ai_response:
-
-            ai_response = (
-                "माफ करा, मला यावेळी योग्य "
-                "उत्तर तयार करता आले नाही."
-            )
-
-
-        # ==================================================
-        # AUDIT
-        # ==================================================
-
-        try:
-
-            audit_log(
-
-                session.get("id"),
-
-                "dairymitr_ai_chat",
-
-                f"message_length={len(message)}"
-
-            )
-
-        except Exception:
-
-            logging.exception(
-                "AI audit log failed"
-            )
-
-
-        return jsonify({
-
-            "success": True,
-
-            "reply":
-                ai_response,
-
-            "response":
-                ai_response
-
-        }), 200
-
-
-    except Exception as e:
-
-        logging.exception(
-            "DairyPro AI error"
-        )
-
-        return jsonify({
-
-            "success": False,
-
-            "error":
-                "DairyPro AI सध्या उत्तर देऊ शकत नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा."
-
-        }), 500
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        out["knowledge_articles"] = len(_dp_ai_kb().articles)
+    except Exception:
+        ai_log.exception("knowledge base failed to load")
+    out["provider"] = _dp_ai_provider().health()
+    return jsonify(out), (200 if out["knowledge_articles"] else 503)
 
 
 
@@ -13597,7 +12777,7 @@ dp_log = logging.getLogger("dairypro")
 
 # Bump when JS/CSS under static/ changes (also part of the service-worker
 # cache name, so clients pick up new files).
-DP_ASSET_VERSION = "2026.11.13"
+DP_ASSET_VERSION = "2026.12.11"
 app.jinja_env.globals["is_platform_admin"] = is_platform_admin
 app.jinja_env.globals["support_email"] = SUPPORT_EMAIL
 

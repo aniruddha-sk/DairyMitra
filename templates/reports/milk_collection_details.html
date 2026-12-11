@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Milk Collection Details') }}{% endblock %}
+
+{% block content %}
+
+<h2 class="page-title"><i data-lucide="milk"></i> {{ _('Milk Collection Details') }}</h2>
+
+<div class="section">
+
+    <form method="GET" action="{{ url_for('report_milk_collection_details') }}" class="flex gap-4 mb-4 flex-wrap items-end">
+        <div>
+            <label class="form-label">{{ _('From Date') }}</label>
+            <input type="date" name="from_date" value="{{ start.isoformat() }}" required class="form-input">
+        </div>
+        <div>
+            <label class="form-label">{{ _('To Date') }}</label>
+            <input type="date" name="to_date" value="{{ end.isoformat() }}" required class="form-input">
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">{{ _('Show') }}</button>
+        </div>
+        <div>
+            <a href="{{ url_for('report_milk_collection_details_excel', from_date=start.isoformat(), to_date=end.isoformat()) }}"
+               class="btn btn-success" download>
+                <i data-lucide="download"></i> {{ _('Download Excel') }}
+            </a>
+        </div>
+    </form>
+
+    <p class="mb-4">
+        {{ start|dmy }} – {{ end|dmy }} ·
+        {{ _('Milk System') }}: <strong>{{ _('FAT/SNF') if mode == 'fat_snf' else _('Simple') }}</strong>
+    </p>
+
+    <!-- Summary -->
+    <div class="table-wrap mb-4">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>{{ _('Type') }}</th>
+                    <th>{{ _('Entries') }}</th>
+                    <th>{{ _('Quantity') }}</th>
+                    {% if summary.has_fat_snf %}
+                    <th>{{ _('Average FAT') }}</th>
+                    <th>{{ _('Average SNF') }}</th>
+                    {% endif %}
+                    <th>{{ _('Average Rate') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in ('cow', 'buffalo') %}
+                {% set s = summary[t] %}
+                <tr>
+                    <td>{{ milk_codes[t] }} ({{ _('Cow') if t == 'cow' else _('Buffalo') }})</td>
+                    <td>{{ s.count }}</td>
+                    <td>{{ '%.2f'|format(s.litres) }}</td>
+                    {% if summary.has_fat_snf %}
+                    <td>{{ '%.2f'|format(s.avg_fat) if s.avg_fat is not none else '-' }}</td>
+                    <td>{{ '%.2f'|format(s.avg_snf) if s.avg_snf is not none else '-' }}</td>
+                    {% endif %}
+                    <td>{{ '%.2f'|format(s.avg_rate) if s.avg_rate is not none else '-' }}</td>
+                </tr>
+                {% endfor %}
+                <tr>
+                    <th>{{ _('Total') }}</th>
+                    <th>{{ summary.total.count }}</th>
+                    <th>{{ '%.2f'|format(summary.total.litres) }}</th>
+                    {% if summary.has_fat_snf %}<th></th><th></th>{% endif %}
+                    <th>{{ '%.2f'|format(summary.total.avg_rate) if summary.total.avg_rate is not none else '-' }}</th>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_rows > screen_limit %}
+    <p class="mb-4">{{ _('पहिल्या {limit} नोंदी दाखवल्या आहेत (एकूण {total}). सर्व नोंदींसाठी Excel डाउनलोड करा.', limit=screen_limit, total=total_rows) }}</p>
+    {% endif %}
+
+    <!-- Entries -->
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>{{ _('Date') }}</th>
+                    <th>{{ _('Code') }}</th>
+                    <th>{{ _('Shift') }}</th>
+                    <th>{{ _('Type') }}</th>
+                    <th>{{ _('FAT') }}</th>
+                    <th>{{ _('SNF') }}</th>
+                    <th>{{ _('CLR') }}</th>
+                    <th>{{ _('Quantity') }}</th>
+                    <th>{{ _('Rate') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in rows %}
+                <tr>
+                    <td>{{ e.date|dmy }}</td>
+                    <td>{{ e.code }}</td>
+                    <td>{{ shift_codes[e.slot] }}</td>
+                    <td>{{ milk_codes[e.milk_type] }}</td>
+                    <td>{{ '%.2f'|format(e.fat) if e.fat is not none else '' }}</td>
+                    <td>{{ '%.2f'|format(e.snf) if e.snf is not none else '' }}</td>
+                    <td>{{ '%.1f'|format(e.clr) if e.clr is not none else '' }}</td>
+                    <td>{{ '%.2f'|format(e.quantity) }}</td>
+                    <td>{{ '%.2f'|format(e.rate) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" style="text-align:center;">{{ _('या कालावधीत दूध नोंदी नाहीत.') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -105,6 +105,16 @@
   <span>{{ _('Generate Report') }}</span>
 
 </a>
+
+    <a class="card card-action" href="{{ url_for('report_customer_details') }}">
+      <span class="iconify icon-sky" data-icon="material-symbols:group-outline"></span>
+      <span>{{ _('Customer Details') }}</span>
+    </a>
+
+    <a class="card card-action" href="{{ url_for('report_milk_collection_details') }}">
+      <span class="iconify icon-indigo" data-icon="material-symbols:table-chart-outline"></span>
+      <span>{{ _('Milk Collection Details') }}</span>
+    </a>
 {% endif %}
 
     <a class="card card-action" href="{{ url_for('vendor_range_summary') }}">
@@ -131,12 +141,12 @@
       <span class="iconify icon-violet" data-icon="material-symbols:sell-outline"></span>
       <span>{{ _('दूध दर') }}</span>
     </a>
+    {% endif %}
 
     <a class="card card-action" href="{{ url_for('vendor_rate') }}">
       <span class="iconify icon-violet" data-icon="material-symbols:sell-outline"></span>
       <span>{{ _('Customer नुसार दूध दर') }}</span>
     </a>
-    {% endif %}
 
     <a class="card card-action" href="{{ url_for('food_sack_rate') }}">
       <span class="iconify icon-green" data-icon="material-symbols:eco-outline"></span>

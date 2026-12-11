@@ -101,7 +101,8 @@ class TestStaffRestrictions:
 class TestMutatingGetRemoved:
     def test_staff_actions_require_post(self, client):
         owner = make_owner()
-        sid = make_staff(owner)
+        make_staff(owner)
+        sid = 1        # staff URLs use the owner's own staff number
         login_owner(client, owner)
         for action in ("disable_staff", "enable_staff", "delete_staff"):
             assert client.get(f"/{action}/{sid}").status_code == 405

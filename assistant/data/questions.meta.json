@@ -1,0 +1,55 @@
+{
+ "version": "8a2101ca44e3d266",
+ "questions": 1088,
+ "by_split": {
+  "test": 252,
+  "train": 720,
+  "validation": 116
+ },
+ "by_language": {
+  "mr": 80,
+  "mrl": 371,
+  "hi": 27,
+  "hil": 172,
+  "en": 396,
+  "mix": 42
+ },
+ "by_source": {
+  "hand": 366,
+  "augmented": 722
+ },
+ "by_intent": {
+  "advance_deductions": 22,
+  "advance_outstanding": 27,
+  "advances_given": 41,
+  "app_help": 87,
+  "calc_mode": 17,
+  "capabilities": 12,
+  "customer_advance": 24,
+  "customer_balance": 43,
+  "customer_count": 23,
+  "customer_info": 15,
+  "customer_list": 18,
+  "customer_milk": 100,
+  "daily_summary": 21,
+  "fat_snf_rate": 20,
+  "fat_snf_summary": 28,
+  "food_sack": 40,
+  "food_sack_rates": 17,
+  "greeting": 7,
+  "milk_comparison": 37,
+  "milk_rates": 29,
+  "milk_total": 190,
+  "milk_trend": 33,
+  "payment_summary": 22,
+  "pending_entries": 44,
+  "period_summary": 21,
+  "security_refusal": 30,
+  "staff_info": 12,
+  "subscription_status": 17,
+  "thanks": 10,
+  "top_customers": 29,
+  "unknown": 18,
+  "write_request": 34
+ }
+}

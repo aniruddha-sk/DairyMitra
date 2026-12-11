@@ -1,0 +1,15 @@
+{
+ "FAT/SNF पद्धत: निवडलेल्या ग्राहकांना हा निश्चित दर FAT/SNF न पाहता लागू होतो. प्रभावी तारखेपासूनच्या नोंदी या दराने पुन्हा मोजल्या जातात.": ["FAT/SNF system: this fixed rate applies to the selected customers regardless of FAT/SNF. Entries from the effective date are recalculated at this rate.", "FAT/SNF पद्धति: चुने गए ग्राहकों पर यह निश्चित दर FAT/SNF देखे बिना लागू होती है। प्रभावी तारीख से की प्रविष्टियाँ इस दर से फिर से गिनी जाती हैं।"],
+ "{count} ग्राहकांसाठी दर सेव्ह झाला.": ["Rate saved for {count} customer(s).", "{count} ग्राहकों के लिए दर सेव हुई।"],
+ "{count} निवडले": ["{count} selected", "{count} चुने गए"],
+ "{skipped} नोंदींसाठी FAT/SNF दर चार्टमध्ये दर सापडला नाही; त्यांचा जुना दर कायम ठेवला.": ["No rate was found in the FAT/SNF rate chart for {skipped} entries; their previous rate was kept.", "{skipped} प्रविष्टियों के लिए FAT/SNF दर चार्ट में दर नहीं मिली; उनकी पुरानी दर रखी गई।"],
+ "एकूण ग्राहक": ["Total customers", "कुल ग्राहक"],
+ "कृपया किमान एक ग्राहक निवडा.": ["Please select at least one customer.", "कृपया कम से कम एक ग्राहक चुनें।"],
+ "कृपया गाय किंवा म्हैस दर भरा.": ["Please enter a cow or buffalo rate.", "कृपया गाय या भैंस की दर भरें।"],
+ "ग्राहक निश्चित दर": ["Customer fixed rate", "ग्राहक निश्चित दर"],
+ "ग्राहक शोधा (नाव किंवा कोड)": ["Search customer (name or code)", "ग्राहक खोजें (नाम या कोड)"],
+ "ग्राहक सापडले नाहीत.": ["No customers found.", "कोई ग्राहक नहीं मिला।"],
+ "निवड रद्द करा": ["Clear selection", "चयन हटाएँ"],
+ "पहिल्या {limit} नोंदी दाखवल्या आहेत (एकूण {total}). सर्व नोंदींसाठी Excel डाउनलोड करा.": ["Showing the first {limit} entries (of {total}). Download Excel for all entries.", "पहली {limit} प्रविष्टियाँ दिखाई गई हैं (कुल {total})। सभी प्रविष्टियों के लिए Excel डाउनलोड करें।"],
+ "या कालावधीत दूध नोंदी नाहीत.": ["No milk entries in this period.", "इस अवधि में दूध की कोई प्रविष्टि नहीं है।"]
+}

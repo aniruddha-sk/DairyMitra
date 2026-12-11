@@ -39,7 +39,7 @@
 
                 <tr>
 
-                    <td>{{ s.id }}</td>
+                    <td>{{ s.staff_no }}</td>
 
                     <td>{{ s.name }}</td>
 
@@ -70,7 +70,7 @@
                     <td class="action-buttons">
 
                         <!-- EDIT -->
-                        <a href="{{ url_for('edit_staff', staff_id=s.id) }}"
+                        <a href="{{ url_for('edit_staff', staff_no=s.staff_no) }}"
                            class="btn btn-warning btn-sm"
                            title="{{ _('Edit') }}">
 
@@ -80,7 +80,7 @@
 
 
                         <!-- RESET PASSWORD -->
-                        <a href="{{ url_for('reset_staff_password', staff_id=s.id) }}"
+                        <a href="{{ url_for('reset_staff_password', staff_no=s.staff_no) }}"
                            class="btn btn-info btn-sm"
                            title="{{ _('Reset Password') }}">
 
@@ -92,14 +92,14 @@
                         <!-- ENABLE / DISABLE -->
                         {% if s.is_active %}
 
-                        <form method="POST" action="{{ url_for('disable_staff', staff_id=s.id) }}" style="display:inline">
+                        <form method="POST" action="{{ url_for('disable_staff', staff_no=s.staff_no) }}" style="display:inline">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-danger btn-sm" title="{{ _('Disable') }}"><i class="fa fa-ban"></i></button>
                         </form>
 
                         {% else %}
 
-                        <form method="POST" action="{{ url_for('enable_staff', staff_id=s.id) }}" style="display:inline">
+                        <form method="POST" action="{{ url_for('enable_staff', staff_no=s.staff_no) }}" style="display:inline">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-success btn-sm" title="{{ _('Enable') }}"><i class="fa fa-check"></i></button>
                         </form>
@@ -108,7 +108,7 @@
 
 
                         <!-- DELETE -->
-                        <form method="POST" action="{{ url_for('delete_staff', staff_id=s.id) }}" style="display:inline" data-confirm="{{ _('हा staff कायमचा delete करायचा आहे का? Delete केल्यानंतर या account चा access बंद होईल.') }}" data-confirm-danger data-confirm-ok="Delete">
+                        <form method="POST" action="{{ url_for('delete_staff', staff_no=s.staff_no) }}" style="display:inline" data-confirm="{{ _('हा staff कायमचा delete करायचा आहे का? Delete केल्यानंतर या account चा access बंद होईल.') }}" data-confirm-danger data-confirm-ok="Delete">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-danger btn-sm" title="{{ _('Delete') }}"><i class="fa fa-trash"></i></button>
                         </form>

@@ -51,6 +51,18 @@
             placeholder="123456789012" class="form-input">
     </div>
 
+    <div>
+        <label class="form-label">{{ _('Bank Name') }}</label>
+        <input type="text" name="bank_name" maxlength="100"
+            value="{{ vendor.bank_name if vendor.bank_name else '' }}" class="form-input">
+    </div>
+
+    <div>
+        <label class="form-label">{{ _('Branch') }}</label>
+        <input type="text" name="branch_name" maxlength="100"
+            value="{{ vendor.branch_name if vendor.branch_name else '' }}" class="form-input">
+    </div>
+
     <button type="submit" class="btn btn-primary">{{ _('विक्रेता अपडेट करा') }}</button>
 </form>
 

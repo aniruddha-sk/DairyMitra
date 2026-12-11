@@ -35,6 +35,7 @@ History of the 2.0 release: [docs/DAIRYMITRA_2.0.md](docs/DAIRYMITRA_2.0.md).
 | Offline | Installable PWA, offline pages, device queue with safe synchronisation |
 | Subscriptions | 20-day free trial, Monthly ₹399 / 6 months ₹1,199 / Yearly ₹1,999 via Razorpay |
 | Security | CSRF, server-side roles, rate limits, hashed OTPs, CSP, tenant isolation, webhook signatures |
+| AI assistant | Read-only multilingual assistant (Marathi / Hindi / English, Roman script, typos): live answers from the dairy's own records, how-to answers from a trilingual knowledge base, follow-ups; works without any API key (see §16b) |
 
 ## 3. Technology stack
 
@@ -86,7 +87,7 @@ rewrite data, and are re-runnable.
 
 ```bash
 mysqldump --single-transaction --routines --triggers -h HOST -u USER -p DB > before_dairypro.sql
-python -m migrations --status      # shows 001 / 002 applied or PENDING
+python -m migrations --status      # shows 001 / 002 / 003 applied or PENDING
 python -m migrations --dry-run     # what would run
 python -m migrations               # apply
 ```
@@ -97,6 +98,12 @@ vendors; `client_request_id` (+ unique index) on `milk_collection` and
 `customer_notifications`; and the tables `dp_plans` (seeded with the three
 plans), `dp_trials`, `dp_payment_orders`, `dp_payment_attempts`,
 `dp_subscriptions`, `dp_webhook_events`, `dp_reminders`.
+Migration **003** adds: `staff.staff_no` (per-owner staff numbers; existing
+staff are numbered 1, 2, 3... per owner in creation order, unique per
+owner); `vendor_milk_rates.calc_mode` (customer-wise rates for the simple
+system stay `general`, FAT/SNF ones are `fat_snf`); a NULL-able
+`fat_snf_milk_collection.chart_id` (entries priced by a customer's fixed
+rate); and `vendors.bank_name` / `vendors.branch_name`.
 Rehearse on a copy of production first (see docs/DAIRYPRO.md §Rollback).
 
 ## 9. Railway deployment
@@ -197,6 +204,20 @@ address bar. The app must be opened online once after installation.
 * Whole-database backup/restore pages are limited to platform administrators.
 * Offline entries live in the browser until synchronised; do not clear site
   data while the header shows waiting entries.
+
+## 16b. DairyPro AI assistant
+
+The bot button (owners and staff) opens a read-only assistant. Code: `assistant/`;
+route: `POST /api/chat` in `app.py`; table: `ai_question_log` (migration 004).
+Documentation: [architecture](docs/CHATBOT_ARCHITECTURE.md), [setup](docs/CHATBOT_SETUP.md),
+[knowledge base](docs/CHATBOT_KNOWLEDGE_BASE.md), [question catalogue](docs/CHATBOT_QUESTION_CATALOG.md),
+[database tools](docs/CHATBOT_DATABASE_TOOLS.md), [security](docs/CHATBOT_SECURITY.md),
+[testing & evaluation](docs/CHATBOT_TESTING.md), [deployment](docs/CHATBOT_DEPLOYMENT.md).
+
+```bash
+python -m assistant.kb build                  # after editing assistant/knowledge/*.md
+python -m assistant.evaluate --split holdout  # understanding accuracy
+```
 
 ## 17. Troubleshooting
 

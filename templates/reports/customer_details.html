@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Customer Details') }}{% endblock %}
+
+{% block content %}
+
+<h2 class="page-title"><i data-lucide="users"></i> {{ _('Customer Details') }}</h2>
+
+<div class="section">
+
+    <div class="action-bar mb-4">
+        <a href="{{ url_for('report_customer_details_excel') }}" class="btn btn-primary" download>
+            <i data-lucide="download"></i> {{ _('Download Excel') }}
+        </a>
+        <span>{{ _('एकूण ग्राहक') }}: <strong>{{ customers|length }}</strong></span>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>{{ _('Code') }}</th>
+                    <th>{{ _('First Name') }}</th>
+                    <th>{{ _('Last Name') }}</th>
+                    <th>{{ _('English Name') }}</th>
+                    <th>{{ _('Mobile') }}</th>
+                    <th>{{ _('Milk') }}</th>
+                    <th>{{ _('Bank Name') }}</th>
+                    <th>{{ _('IFSC Code') }}</th>
+                    <th>{{ _('Account Number') }}</th>
+                    <th>{{ _('Branch') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td>{{ c.code }}</td>
+                    <td>{{ c.first_name }}</td>
+                    <td>{{ c.last_name }}</td>
+                    <td>{{ c.english_name }}</td>
+                    <td>{{ c.mobile }}</td>
+                    <td>{{ c.milk }}</td>
+                    <td>{{ c.bank_name }}</td>
+                    <td>{{ c.ifsc }}</td>
+                    <td>{{ c.account_no }}</td>
+                    <td>{{ c.branch }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" style="text-align:center;">{{ _('ग्राहक सापडले नाहीत.') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

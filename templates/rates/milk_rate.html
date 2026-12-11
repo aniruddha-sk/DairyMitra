@@ -13,7 +13,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="col-md-3">
                     <label class="form-label">{{ _('पासून तारीख') }}</label>
-                    <input type="date" name="date" required class="form-input">
+                    <input type="date" name="date" required class="form-input" data-allow-future>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">{{ _('प्राणी') }}</label>

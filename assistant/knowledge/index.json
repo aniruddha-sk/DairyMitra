@@ -1,0 +1,604 @@
+{
+"hash": "c518fb1cc98c45a29a07e0a49b5f891646531fcbd1aee773c7dd00eda18e9cbb",
+"articles": [
+{
+"id": "offline",
+"titles": {
+"en": "How offline collection and synchronisation work",
+"mr": "ऑफलाइन नोंदी आणि सिंक कसे चालते",
+"hi": "ऑफ़लाइन एंट्री और सिंक कैसे काम करता है"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "offline internet nahi network offline mode no internet net nahi tari entry kashi karaychi offline kaise chalega how offline works offline collection pwa",
+"body": {
+"en": "- Open DairyPro online once; after that the app and the pages you opened work offline.\n- Milk (litre and FAT/SNF), food sack and advance entries made offline are saved on the phone: *Saved on this device* → *Waiting for synchronization* → *Successfully synchronized*.\n- Sync runs automatically when the internet is back (and every minute while entries wait). An entry leaves the phone only after the server confirms it.\n- Payments, OTP, finalising a FAT/SNF slot, advance deductions/edits and other balance-dependent actions need internet.\n- Do not clear the browser's site data while the header shows waiting entries.\nThe assistant itself needs internet and cannot see entries still waiting on a phone.",
+"mr": "- DairyPro एकदा इंटरनेटवर उघडा; त्यानंतर ॲप आणि उघडलेली पाने ऑफलाइन चालतात.\n- ऑफलाइन केलेल्या दूध (लिटर व FAT/SNF), पेंड आणि ॲडव्हान्स नोंदी फोनवर सेव्ह होतात: *या डिव्हाइसवर सेव्ह* → *सिंकची वाट* → *यशस्वी सिंक*.\n- इंटरनेट आल्यावर (आणि नोंदी थांबलेल्या असताना दर मिनिटाला) सिंक आपोआप होते. सर्व्हरने खात्री दिल्यावरच नोंद फोनवरून जाते.\n- पेमेंट, OTP, FAT/SNF वेळ अंतिम करणे, ॲडव्हान्स कपात/बदल इत्यादीसाठी इंटरनेट लागते.\n- वरच्या भागात थांबलेल्या नोंदी दिसत असताना ब्राउझरचा साइट डेटा साफ करू नका.\nसहाय्यकाला इंटरनेट लागते आणि फोनवर थांबलेल्या नोंदी त्याला दिसत नाहीत.",
+"hi": "- DairyPro एक बार इंटरनेट पर खोलें; उसके बाद ऐप और खोले गए पेज ऑफ़लाइन चलते हैं।\n- ऑफ़लाइन की गई दूध (लीटर और FAT/SNF), पशु आहार और एडवांस एंट्री फोन पर सेव होती हैं: *इस डिवाइस पर सेव* → *सिंक की प्रतीक्षा* → *सफल सिंक*।\n- इंटरनेट आने पर (और एंट्री रुकी हों तो हर मिनट) सिंक अपने आप होता है। सर्वर की पुष्टि के बाद ही एंट्री फोन से हटती है।\n- भुगतान, OTP, FAT/SNF समय फाइनल करना, एडवांस कटौती/बदलाव आदि के लिए इंटरनेट चाहिए।\n- ऊपर रुकी एंट्री दिखें तो ब्राउज़र का साइट डेटा साफ़ न करें।\nसहायक को इंटरनेट चाहिए और फोन पर रुकी एंट्री उसे नहीं दिखतीं।"
+},
+"source": "account.md"
+},
+{
+"id": "sync_problem",
+"titles": {
+"en": "Offline entries are not synchronising",
+"mr": "ऑफलाइन नोंदी सिंक होत नाहीत",
+"hi": "ऑफ़लाइन एंट्री सिंक नहीं हो रहीं"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "sync failed sync not working sync hot nahi offline entry sync hot nahi entries sync nahi zalya synchronization failed offline entries stuck waiting entries needs review blocked duplicate session expired sync problem nahi ho raha",
+"body": {
+"en": "Tap the sync status button in the header → **Offline entries** and read the status of each entry:\n- **Session expired**: log in again; the entries are kept and sync afterwards.\n- **Needs confirmation**: an unusual quantity — check and tap Confirm.\n- **Duplicate**: the same customer/date/slot already has an entry from another device; it is never overwritten. Discard or correct it.\n- **Belongs to another dairy**: the entry was made under a different login; it never syncs into this dairy.\n- Failed temporarily: it retries automatically; you can tap **Retry**.",
+"mr": "वरच्या भागातील सिंक स्थिती बटण → **Offline entries** उघडा आणि प्रत्येक नोंदीची स्थिती वाचा:\n- **Session expired**: पुन्हा लॉगिन करा; नोंदी राहतात आणि नंतर सिंक होतात.\n- **Needs confirmation**: असामान्य प्रमाण — तपासून Confirm दाबा.\n- **Duplicate**: त्याच ग्राहक/तारीख/वेळेची नोंद दुसऱ्या डिव्हाइसवरून आधीच आहे; ती बदलली जात नाही. Discard करा किंवा दुरुस्त करा.\n- **दुसऱ्या डेअरीची**: नोंद दुसऱ्या लॉगिनमधून केली होती; ती या डेअरीत कधीच सिंक होत नाही.\n- तात्पुरती अयशस्वी: आपोआप पुन्हा प्रयत्न होतो; **Retry** दाबू शकता.",
+"hi": "ऊपर सिंक स्थिति बटन → **Offline entries** खोलें और हर एंट्री की स्थिति पढ़ें:\n- **Session expired**: फिर से लॉगिन करें; एंट्री रहती हैं और बाद में सिंक होती हैं।\n- **Needs confirmation**: असामान्य मात्रा — जाँचकर Confirm दबाएँ।\n- **Duplicate**: उसी ग्राहक/तारीख/समय की एंट्री दूसरे डिवाइस से पहले से है; उसे बदला नहीं जाता। Discard करें या सुधारें।\n- **दूसरी डेयरी की**: एंट्री दूसरे लॉगिन से की गई थी; यह इस डेयरी में कभी सिंक नहीं होती।\n- अस्थायी विफल: अपने आप फिर कोशिश होती है; **Retry** दबा सकते हैं।"
+},
+"source": "account.md"
+},
+{
+"id": "login_password",
+"titles": {
+"en": "Login, OTP and forgotten password",
+"mr": "लॉगिन, OTP आणि पासवर्ड विसरल्यास",
+"hi": "लॉगिन, OTP और पासवर्ड भूल जाने पर"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "login password forgot password reset password otp not received otp verify account signup create account password visarlo password bhool gaya login nahi hot otp aala nahi पासवर्ड विसरलात लॉगिन",
+"body": {
+"en": "- **New account**: Login page → *Create account*: dairy name, email, phone, password. A 6-digit OTP is e-mailed to verify the account.\n- **Forgot password**: Login page → *Forgot password?* → enter your e-mail → **Send OTP** → enter the OTP → set a new password. The OTP expires after a few minutes; too many wrong tries are blocked for a while.\n- **Staff login**: after the staff member's password, a 6-digit OTP is e-mailed to the **owner**, who tells it to the staff member.\n- OTP not received: check the e-mail address and the spam folder, wait a minute and request again.",
+"mr": "- **नवीन खाते**: लॉगिन पान → *खाते तयार करा*: डेअरीचे नाव, ई-मेल, फोन, पासवर्ड. खाते पडताळणीसाठी 6 अंकी OTP ई-मेलवर येतो.\n- **पासवर्ड विसरलात**: लॉगिन पान → *पासवर्ड विसरलात?* → ई-मेल → **OTP पाठवा** → OTP भरा → नवीन पासवर्ड ठेवा. OTP काही मिनिटांत संपतो; खूप वेळा चुकीचा भरल्यास थोडा वेळ थांबावे लागते.\n- **स्टाफ लॉगिन**: स्टाफच्या पासवर्डनंतर 6 अंकी OTP **मालकाच्या** ई-मेलवर जातो; मालक तो स्टाफला सांगतात.\n- OTP आला नाही: ई-मेल पत्ता आणि स्पॅम फोल्डर तपासा, एक मिनिट थांबून पुन्हा मागवा.",
+"hi": "- **नया खाता**: लॉगिन पेज → *खाता बनाएँ*: डेयरी का नाम, ई-मेल, फोन, पासवर्ड। खाता सत्यापन के लिए 6 अंकों का OTP ई-मेल पर आता है।\n- **पासवर्ड भूल गए**: लॉगिन पेज → *पासवर्ड भूल गए?* → ई-मेल → **OTP भेजें** → OTP भरें → नया पासवर्ड रखें। OTP कुछ मिनट में खत्म होता है; बहुत बार गलत भरने पर कुछ देर रुकना पड़ता है।\n- **स्टाफ लॉगिन**: स्टाफ के पासवर्ड के बाद 6 अंकों का OTP **मालिक** के ई-मेल पर जाता है; मालिक उसे स्टाफ को बताते हैं।\n- OTP नहीं आया: ई-मेल पता और स्पैम फ़ोल्डर देखें, एक मिनट रुककर फिर माँगें।"
+},
+"source": "account.md"
+},
+{
+"id": "staff",
+"titles": {
+"en": "How to add and manage staff",
+"mr": "स्टाफ कसा जोडायचा आणि व्यवस्थापित करायचा",
+"hi": "स्टाफ कैसे जोड़ें और संभालें"
+},
+"roles": [
+"owner"
+],
+"keywords": "staff add staff driver manager staff login staff password reset disable staff staff kasa jodaycha staff kaise add kare employee worker vehicle number स्टाफ कसा जोडायचा",
+"body": {
+"en": "1. Settings → **Manage Staff** → **Add Staff**: name, e-mail (login ID), password and vehicle number.\n2. The staff list lets you Edit, Reset Password, Disable/Enable or Delete a staff member.\nStaff can enter milk and food sacks, edit entries and see milk summaries and customer reports. They cannot see money (payments, advances, rates), customers' contact or bank details, settings or receipts.",
+"mr": "1. Settings → **Manage Staff** → **Add Staff**: नाव, ई-मेल (Login ID), पासवर्ड आणि गाडी नंबर.\n2. Staff यादीत Edit, Reset Password, Disable/Enable किंवा Delete करता येते.\nस्टाफ दूध व पेंड नोंदवू शकतो, नोंदी बदलू शकतो आणि दूध सारांश व ग्राहक Report पाहू शकतो. पैशाची माहिती (पेमेंट, ॲडव्हान्स, दर), ग्राहकांचे संपर्क/बँक तपशील, सेटिंग्ज किंवा पावत्या स्टाफला दिसत नाहीत.",
+"hi": "1. Settings → **Manage Staff** → **Add Staff**: नाम, ई-मेल (Login ID), पासवर्ड और गाड़ी नंबर।\n2. Staff सूची में Edit, Reset Password, Disable/Enable या Delete कर सकते हैं।\nस्टाफ दूध और पशु आहार दर्ज कर सकता है, एंट्री बदल सकता है और दूध सारांश व ग्राहक रिपोर्ट देख सकता है। पैसों की जानकारी (भुगतान, एडवांस, दर), ग्राहकों के संपर्क/बैंक विवरण, सेटिंग्स या रसीदें स्टाफ को नहीं दिखतीं।"
+},
+"source": "account.md"
+},
+{
+"id": "settings_language",
+"titles": {
+"en": "Settings, language and theme",
+"mr": "सेटिंग्ज, भाषा आणि थीम",
+"hi": "सेटिंग्स, भाषा और थीम"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "settings language change language marathi english hindi bhasha badla theme dark mode bank settings account dairy id language kaise badle भाषा बदला",
+"body": {
+"en": "- Language: the switcher in the header or Settings → Language (मराठी / English / हिन्दी). It is saved on your account and on this device.\n- Settings also has Milk Calculation Mode (owner), FAT/SNF entry warning limits, Theme (light/dark), Account (dairy name, Dairy ID), Manage Staff, Bank Settings, Backup, Learn DairyPro and Contact.",
+"mr": "- भाषा: वरचा भाषा बदल किंवा Settings → Language (मराठी / English / हिन्दी). ती तुमच्या खात्यावर आणि या डिव्हाइसवर सेव्ह होते.\n- Settings मध्ये Milk Calculation Mode (मालक), FAT/SNF नोंद इशारा मर्यादा, Theme (light/dark), Account (डेअरीचे नाव, Dairy ID), Manage Staff, Bank Settings, Backup, Learn DairyPro आणि Contact आहे.",
+"hi": "- भाषा: ऊपर भाषा बदलें या Settings → Language (मराठी / English / हिन्दी)। यह आपके खाते और इस डिवाइस पर सेव होती है।\n- Settings में Milk Calculation Mode (मालिक), FAT/SNF एंट्री चेतावनी सीमा, Theme (light/dark), Account (डेयरी का नाम, Dairy ID), Manage Staff, Bank Settings, Backup, Learn DairyPro और Contact है।"
+},
+"source": "account.md"
+},
+{
+"id": "subscription",
+"titles": {
+"en": "Subscription, free trial and renewal",
+"mr": "सबस्क्रिप्शन, मोफत ट्रायल आणि नूतनीकरण",
+"hi": "सब्सक्रिप्शन, फ्री ट्रायल और रिन्यूअल"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "subscription plan trial renew renewal payment plan price expiry 399 1199 1999 subscription kasa ghyaycha plan renew kaise kare trial kiti divas",
+"body": {
+"en": "- A 20-day free trial starts at the dairy's first login.\n- Plans: Monthly ₹399, 6 months ₹1,199, Yearly ₹1,999, paid through Razorpay from **Subscription** (owner only).\n- If the plan is not active, owners and staff can still log in, open Settings/Account/Subscription and pay; other pages return to the subscription page. The customer portal stays readable.\n- Payment done but plan not active: Subscription → **Check payment status**.",
+"mr": "- डेअरीच्या पहिल्या लॉगिनपासून 20 दिवसांचा मोफत ट्रायल सुरू होतो.\n- प्लॅन: मासिक ₹399, 6 महिने ₹1,199, वार्षिक ₹1,999 — **Subscription** मधून Razorpay ने भरा (फक्त मालक).\n- प्लॅन सक्रिय नसल्यास मालक व स्टाफ लॉगिन करू शकतात, Settings/Account/Subscription उघडून पैसे भरू शकतात; इतर पाने subscription पानावर जातात. ग्राहक पोर्टल वाचता येते.\n- पैसे भरले पण प्लॅन चालू नाही: Subscription → **Check payment status**.",
+"hi": "- डेयरी के पहले लॉगिन से 20 दिन का फ्री ट्रायल शुरू होता है।\n- प्लान: मासिक ₹399, 6 महीने ₹1,199, वार्षिक ₹1,999 — **Subscription** से Razorpay द्वारा भुगतान (केवल मालिक)।\n- प्लान सक्रिय न हो तो मालिक और स्टाफ लॉगिन कर सकते हैं, Settings/Account/Subscription खोलकर भुगतान कर सकते हैं; बाकी पेज subscription पेज पर जाते हैं। ग्राहक पोर्टल पढ़ा जा सकता है।\n- भुगतान हुआ पर प्लान चालू नहीं: Subscription → **Check payment status**।"
+},
+"source": "account.md"
+},
+{
+"id": "backup_install",
+"titles": {
+"en": "Backup, installing the app and analysis pages",
+"mr": "बॅकअप, ॲप इन्स्टॉल आणि विश्लेषण पाने",
+"hi": "बैकअप, ऐप इंस्टॉल और विश्लेषण पेज"
+},
+"roles": [
+"owner"
+],
+"keywords": "backup restore export download data install app pwa home screen add to home milk prediction vendor performance analysis backup kasa ghyaycha app install kaise kare",
+"body": {
+"en": "- **Backup**: Settings → Backup System → **Backup My Data** downloads your dairy's data; Backup History lists earlier files. Whole-database restore is for platform administrators only.\n- **Install the app**: Android Chrome → menu → *Install app*; iPhone Safari → Share → *Add to Home Screen*. Open it online once after installing.\n- **Milk Prediction** and **Vendor Performance** (menu → ANALYSIS) estimate tomorrow's milk per customer and rate how steady each customer's supply is. They are estimates, not records.",
+"mr": "- **बॅकअप**: Settings → Backup System → **Backup My Data** ने तुमच्या डेअरीचा डेटा डाउनलोड होतो; Backup History मध्ये जुन्या फाइल दिसतात. पूर्ण डेटाबेस restore फक्त प्लॅटफॉर्म ॲडमिनसाठी आहे.\n- **ॲप इन्स्टॉल**: Android Chrome → मेनू → *Install app*; iPhone Safari → Share → *Add to Home Screen*. इन्स्टॉलनंतर एकदा इंटरनेटवर उघडा.\n- **Milk Prediction** आणि **Vendor Performance** (मेनू → ANALYSIS) प्रत्येक ग्राहकाचे उद्याचे दूध अंदाजे सांगतात आणि दूध किती नियमित आहे ते दाखवतात. हे अंदाज आहेत, नोंदी नाहीत.",
+"hi": "- **बैकअप**: Settings → Backup System → **Backup My Data** से आपकी डेयरी का डेटा डाउनलोड होता है; Backup History में पुरानी फाइलें दिखती हैं। पूरे डेटाबेस का restore केवल प्लेटफ़ॉर्म एडमिन के लिए है।\n- **ऐप इंस्टॉल**: Android Chrome → मेनू → *Install app*; iPhone Safari → Share → *Add to Home Screen*। इंस्टॉल के बाद एक बार इंटरनेट पर खोलें।\n- **Milk Prediction** और **Vendor Performance** (मेनू → ANALYSIS) हर ग्राहक के कल के दूध का अनुमान और सप्लाई कितनी नियमित है यह दिखाते हैं। ये अनुमान हैं, रिकॉर्ड नहीं।"
+},
+"source": "account.md"
+},
+{
+"id": "assistant_help",
+"titles": {
+"en": "What the DairyPro assistant can and cannot do",
+"mr": "DairyPro सहाय्यक काय करू शकतो आणि काय नाही",
+"hi": "DairyPro सहायक क्या कर सकता है और क्या नहीं"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "assistant chatbot ai bot what can you do limitations read only cannot modify chatbot kay karto ai assistant help",
+"body": {
+"en": "The assistant reads this dairy's records and the DairyPro guide. It answers in Marathi, Hindi or English (also typed in English letters). It never changes, adds or deletes records, never shows another dairy's data, and shows money only to the owner. Entries still waiting on a phone (offline) are not visible to it.",
+"mr": "सहाय्यक या डेअरीच्या नोंदी आणि DairyPro मार्गदर्शिका वाचतो. तो मराठी, हिंदी किंवा इंग्रजीत (इंग्रजी अक्षरांत लिहिलेलेही) उत्तर देतो. तो कधीही नोंदी बदलत, जोडत किंवा काढत नाही, इतर डेअरीची माहिती दाखवत नाही आणि पैशाची माहिती फक्त मालकाला दाखवतो. फोनवर (ऑफलाइन) थांबलेल्या नोंदी त्याला दिसत नाहीत.",
+"hi": "सहायक इस डेयरी के रिकॉर्ड और DairyPro गाइड पढ़ता है। वह मराठी, हिंदी या अंग्रेज़ी में (अंग्रेज़ी अक्षरों में लिखा भी) जवाब देता है। वह कभी रिकॉर्ड नहीं बदलता, जोड़ता या हटाता, दूसरी डेयरी का डेटा नहीं दिखाता और पैसों की जानकारी केवल मालिक को दिखाता है। फोन पर (ऑफ़लाइन) रुकी एंट्री उसे नहीं दिखतीं।"
+},
+"source": "account.md"
+},
+{
+"id": "add_customer",
+"titles": {
+"en": "How to add a new customer",
+"mr": "नवीन ग्राहक कसा जोडायचा",
+"hi": "नया ग्राहक कैसे जोड़ें"
+},
+"roles": [
+"owner"
+],
+"keywords": "add new customer vendor farmer navin grahak jodne joda naya customer add karna register customer नवीन ग्राहक जोडा नया ग्राहक",
+"body": {
+"en": "1. Open the menu → CUSTOMERS → **New customer**.\n2. Enter the customer's name (Marathi). The English name is filled automatically; you can edit it.\n3. The **Customer ID** is suggested automatically; you may change it (it must be unique in your dairy).\n4. Enter the village, choose the milk type (cow, buffalo or cow & buffalo) and the phone number.\n5. Bank details (IFSC, account number, bank name, branch) are optional and are used for the bank report.\n6. Tap **Add customer**.\nOnly the dairy owner can add customers.",
+"mr": "1. मेनू → CUSTOMERS → **नवीन ग्राहक** उघडा.\n2. ग्राहकाचे नाव लिहा. English Name आपोआप भरले जाते, हवे तर बदला.\n3. **ग्राहक ID** आपोआप येतो; हवा तर बदलू शकता (तुमच्या डेअरीत तो एकमेव असावा).\n4. गाव, दूध प्रकार (गायीचे / म्हशीचे / गाय - म्हैस) आणि फोन नंबर भरा.\n5. बँक माहिती (IFSC, खाते क्रमांक, बँकेचे नाव, शाखा) ऐच्छिक आहे; ती बँक रिपोर्टसाठी वापरली जाते.\n6. **ग्राहक जोडा** दाबा.\nग्राहक फक्त डेअरी मालक जोडू शकतात.",
+"hi": "1. मेनू → CUSTOMERS → **नया ग्राहक** खोलें।\n2. ग्राहक का नाम लिखें। English Name अपने आप भरता है, चाहें तो बदलें।\n3. **ग्राहक ID** अपने आप आता है; चाहें तो बदल सकते हैं (आपकी डेयरी में वह अलग होना चाहिए)।\n4. गाँव, दूध प्रकार (गाय / भैंस / गाय - भैंस) और फोन नंबर भरें।\n5. बैंक जानकारी (IFSC, खाता नंबर, बैंक नाम, शाखा) वैकल्पिक है; यह बैंक रिपोर्ट में काम आती है।\n6. **ग्राहक जोड़ें** दबाएँ।\nग्राहक केवल डेयरी मालिक जोड़ सकते हैं।"
+},
+"source": "customers.md"
+},
+{
+"id": "view_customers",
+"titles": {
+"en": "How to view, search, edit or delete customers",
+"mr": "ग्राहक यादी पाहणे, शोधणे, बदलणे किंवा काढणे",
+"hi": "ग्राहक सूची देखना, खोजना, बदलना या हटाना"
+},
+"roles": [
+"owner"
+],
+"keywords": "customer list view search edit delete customer grahak yadi shodha badla edit customer remove customer details ग्राहक यादी ग्राहक बदला ग्राहक काढा",
+"body": {
+"en": "- Menu → CUSTOMERS → **Customer list** shows every customer. Type an ID or a name in the search box to filter.\n- Tap **Edit** on a customer to change the name, English name, village, milk type, phone or bank details, then save.\n- **Delete** asks for confirmation. Deleting a customer also deletes that customer's milk, food sack and advance records, so use it only for customers added by mistake.\n- DairyPro has no separate \"active / inactive\" status for customers.",
+"mr": "- मेनू → CUSTOMERS → **ग्राहक यादी** मध्ये सर्व ग्राहक दिसतात. शोध बॉक्समध्ये आयडी किंवा नाव लिहून शोधा.\n- ग्राहकावरील **Edit** दाबून नाव, English नाव, गाव, दूध प्रकार, फोन किंवा बँक माहिती बदला आणि सेव्ह करा.\n- **Delete** करताना खात्री विचारली जाते. ग्राहक काढल्यास त्याच्या दूध, पेंड आणि ॲडव्हान्सच्या नोंदीही काढल्या जातात — फक्त चुकून जोडलेल्या ग्राहकासाठी वापरा.\n- DairyPro मध्ये ग्राहकासाठी वेगळी \"सक्रिय / निष्क्रिय\" स्थिती नाही.",
+"hi": "- मेनू → CUSTOMERS → **ग्राहक सूची** में सभी ग्राहक दिखते हैं। खोज बॉक्स में ID या नाम लिखकर खोजें।\n- ग्राहक पर **Edit** दबाकर नाम, English नाम, गाँव, दूध प्रकार, फोन या बैंक जानकारी बदलें और सेव करें।\n- **Delete** करते समय पुष्टि माँगी जाती है। ग्राहक हटाने पर उसकी दूध, पशु आहार और एडवांस की एंट्री भी हट जाती हैं — केवल गलती से जोड़े ग्राहक के लिए उपयोग करें।\n- DairyPro में ग्राहक के लिए अलग \"सक्रिय / निष्क्रिय\" स्थिति नहीं है।"
+},
+"source": "customers.md"
+},
+{
+"id": "customer_portal",
+"titles": {
+"en": "Customer portal (customer login)",
+"mr": "ग्राहक पोर्टल (ग्राहक लॉगिन)",
+"hi": "ग्राहक पोर्टल (ग्राहक लॉगिन)"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "customer login portal farmer app customer dashboard dairy id mobile grahak login customer la kase disel customer side app",
+"body": {
+"en": "Your customers can see their own records:\n1. They open the DairyPro login page and choose **Customer Login** (/customer/login).\n2. They enter your **Dairy ID** (shown in Settings → Account, e.g. DM000001) and the mobile number saved on their customer record.\n3. They see today's milk, milk history, payment history, receipts, food sack, advance and notifications. They cannot change anything.\nIf a customer cannot log in, check the mobile number on their customer record.",
+"mr": "तुमचे ग्राहक स्वतःच्या नोंदी पाहू शकतात:\n1. DairyPro लॉगिन पानावर **ग्राहक लॉगिन** (/customer/login) निवडा.\n2. तुमचा **Dairy ID** (Settings → Account मध्ये दिसतो, उदा. DM000001) आणि ग्राहकाच्या नोंदीतील मोबाईल नंबर टाका.\n3. आजचे दूध, दूध इतिहास, पेमेंट इतिहास, पावत्या, पेंड, ॲडव्हान्स आणि सूचना दिसतात. ग्राहक काहीही बदलू शकत नाहीत.\nग्राहक लॉगिन होत नसेल तर त्याच्या नोंदीतील मोबाईल नंबर तपासा.",
+"hi": "आपके ग्राहक अपने रिकॉर्ड देख सकते हैं:\n1. DairyPro लॉगिन पेज पर **ग्राहक लॉगिन** (/customer/login) चुनें।\n2. आपका **Dairy ID** (Settings → Account में दिखता है, जैसे DM000001) और ग्राहक की एंट्री में सेव मोबाइल नंबर डालें।\n3. आज का दूध, दूध इतिहास, भुगतान इतिहास, रसीदें, दाना, एडवांस और सूचनाएँ दिखती हैं। ग्राहक कुछ नहीं बदल सकते।\nलॉगिन न हो तो ग्राहक की एंट्री में मोबाइल नंबर जाँचें।"
+},
+"source": "customers.md"
+},
+{
+"id": "fat_snf_mode",
+"titles": {
+"en": "What FAT/SNF mode is and how to switch it on or off",
+"mr": "FAT/SNF पद्धत म्हणजे काय आणि ती चालू/बंद कशी करायची",
+"hi": "FAT/SNF मोड क्या है और इसे चालू/बंद कैसे करें"
+},
+"roles": [
+"owner"
+],
+"keywords": "fat snf mode calculation mode switch on off enable fat snf paddhat chalu band milk calculation mode settings litre rate system fat snf system kaise chalu kare",
+"body": {
+"en": "- OFF (litre × rate): the amount is litres × the milk rate of the date.\n- ON (FAT/SNF): every entry also has FAT % and SNF %, and the rate comes from the active FAT/SNF rate chart.\n- Switch it in **Settings → Milk Calculation Mode** (owner only).\n- Switching never rewrites history. A period that contains both kinds of entries is settled with both, so no milk goes unpaid. While FAT/SNF mode is ON, litre-rate collection pages refuse new entries.",
+"mr": "- बंद (लिटर × दर): रक्कम = लिटर × त्या तारखेचा दूध दर.\n- चालू (FAT/SNF): प्रत्येक नोंदीत FAT % आणि SNF % असतो आणि दर सक्रिय FAT/SNF दर चार्टमधून येतो.\n- **Settings → Milk Calculation Mode** मध्ये बदला (फक्त मालक).\n- पद्धत बदलल्याने जुन्या नोंदी बदलत नाहीत. दोन्ही प्रकारच्या नोंदी असलेल्या कालावधीचा हिशोब दोन्हींसह होतो, त्यामुळे कोणतेही दूध बिनपैशाचे राहत नाही. FAT/SNF चालू असताना लिटर-दर पानावर नवीन नोंद होत नाही.",
+"hi": "- बंद (लीटर × दर): रकम = लीटर × उस तारीख का दूध दर।\n- चालू (FAT/SNF): हर एंट्री में FAT % और SNF % होता है और दर सक्रिय FAT/SNF दर चार्ट से आता है।\n- **Settings → Milk Calculation Mode** में बदलें (केवल मालिक)।\n- मोड बदलने से पुरानी एंट्री नहीं बदलतीं। दोनों तरह की एंट्री वाली अवधि का हिसाब दोनों से होता है, कोई दूध बिना भुगतान के नहीं रहता। FAT/SNF चालू रहते लीटर-दर पेज पर नई एंट्री नहीं होती।"
+},
+"source": "fat_snf.md"
+},
+{
+"id": "fat_snf_chart",
+"titles": {
+"en": "How to create or change a FAT/SNF rate chart",
+"mr": "FAT/SNF दर चार्ट कसा बनवायचा किंवा बदलायचा",
+"hi": "FAT/SNF दर चार्ट कैसे बनाएँ या बदलें"
+},
+"roles": [
+"owner"
+],
+"keywords": "fat snf chart rate chart create chart new chart configure fat snf chart kasa banvaycha chart edit new version matrix fat snf rate table standard rate step दर चार्ट चार्ट बनवा",
+"body": {
+"en": "1. Menu → SYSTEM → **FAT/SNF rate chart** → **New chart**.\n2. Give the chart a name, choose the milk (cow, buffalo, or one chart for both) and the effective date.\n3. Enter the FAT and SNF range and steps, the standard FAT/SNF and its rate, and how much the rate changes per FAT and SNF step, then tap **Generate rate table**.\n4. Check or edit any cell (you can add FAT rows or SNF columns) and tap **Save chart**.\nTo change rates later use **New version** on the chart: entries already saved keep the rate they were saved with. Charts can be made active or inactive. The newest active chart for the specific milk type (cow/buffalo) wins over a \"both\" chart.",
+"mr": "1. मेनू → SYSTEM → **FAT/SNF दर चार्ट** → **नवीन चार्ट**.\n2. चार्टचे नाव, दूध (गाय, म्हैस किंवा दोन्हीसाठी एक चार्ट) आणि लागू तारीख भरा.\n3. FAT आणि SNF ची श्रेणी व पायरी, standard FAT/SNF व त्याचा दर, आणि प्रत्येक पायरीला दर किती बदलतो ते भरा आणि **दरांचा तक्ता तयार करा** दाबा.\n4. कोणताही दर तपासा/बदला (FAT ओळी किंवा SNF स्तंभ जोडता येतात) आणि **चार्ट सेव्ह करा**.\nनंतर दर बदलायचे असल्यास चार्टवर **नवीन आवृत्ती** वापरा: आधी सेव्ह झालेल्या नोंदींचा दर बदलत नाही. चार्ट सक्रिय/निष्क्रिय करता येतो. गाय किंवा म्हैस साठीचा नवीन सक्रिय चार्ट \"दोन्ही\" चार्टपेक्षा आधी वापरला जातो.",
+"hi": "1. मेनू → SYSTEM → **FAT/SNF दर चार्ट** → **नया चार्ट**।\n2. चार्ट का नाम, दूध (गाय, भैंस या दोनों के लिए एक चार्ट) और लागू तारीख भरें।\n3. FAT और SNF की सीमा व स्टेप, standard FAT/SNF व उसका दर, और हर स्टेप पर दर कितना बदलता है भरें और **दर तालिका बनाएँ** दबाएँ।\n4. कोई भी दर जाँचें/बदलें (FAT पंक्ति या SNF कॉलम जोड़ सकते हैं) और **चार्ट सेव करें**।\nबाद में दर बदलने के लिए चार्ट पर **नया संस्करण** बनाएँ: पहले सेव एंट्री का दर नहीं बदलता। चार्ट सक्रिय/निष्क्रिय कर सकते हैं। गाय या भैंस का नया सक्रिय चार्ट \"दोनों\" वाले चार्ट से पहले लगता है।"
+},
+"source": "fat_snf.md"
+},
+{
+"id": "fat_snf_entry",
+"titles": {
+"en": "How to enter FAT/SNF milk collection and finalise a slot",
+"mr": "FAT/SNF दूध नोंद कशी करायची आणि वेळ अंतिम (Final) कशी करायची",
+"hi": "FAT/SNF दूध एंट्री कैसे करें और समय फाइनल कैसे करें"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "fat snf entry fat snf collection enter fat snf finalize final submit pending entries finalise slot saved final status fat snf nond antim sabmit fat snf entry kaise kare",
+"body": {
+"en": "1. Menu → **Milk collection** (opens the FAT/SNF page when the mode is ON).\n2. Choose date and slot, find the customer, enter FAT %, SNF % and litres. The rate and amount appear from the chart before you save.\n3. Tap **Submit** per row or **Final submit (save all)**.\nEntries are first **saved**; finalising the slot marks them **final**. An entry that is saved but not final is what the assistant reports as \"pending\". Finalised entries can be corrected only by the owner with a reason.\nFAT and SNF limits: cow FAT 2.5–5.0 and SNF 8.0–9.0; buffalo FAT 5.0–11.0 and SNF 8.0–10.5.",
+"mr": "1. मेनू → **दूध जमा** (FAT/SNF चालू असल्यास FAT/SNF पान उघडते).\n2. तारीख व वेळ निवडा, ग्राहक शोधा, FAT %, SNF % आणि लिटर भरा. सेव्ह करण्याआधीच चार्टमधून दर व रक्कम दिसते.\n3. ओळीवर **सबमिट** किंवा **अंतिम सबमिट (सर्व नोंद करा)** दाबा.\nनोंदी आधी **सेव्ह** होतात; वेळ अंतिम (Final) केल्यावर त्या **अंतिम** होतात. सेव्ह आहे पण अंतिम नाही अशी नोंद सहाय्यक \"बाकी (pending)\" म्हणून दाखवतो. अंतिम नोंद फक्त मालक कारण देऊन दुरुस्त करू शकतात.\nFAT/SNF मर्यादा: गाय FAT 2.5–5.0, SNF 8.0–9.0; म्हैस FAT 5.0–11.0, SNF 8.0–10.5.",
+"hi": "1. मेनू → **दूध संकलन** (FAT/SNF चालू हो तो FAT/SNF पेज खुलता है)।\n2. तारीख व समय चुनें, ग्राहक खोजें, FAT %, SNF % और लीटर भरें। सेव से पहले ही चार्ट से दर और रकम दिखती है।\n3. पंक्ति पर **सबमिट** या **अंतिम सबमिट (सभी दर्ज करें)** दबाएँ।\nएंट्री पहले **सेव** होती हैं; समय फाइनल करने पर वे **अंतिम** होती हैं। सेव पर अंतिम नहीं, ऐसी एंट्री को सहायक \"बाकी (pending)\" बताता है। अंतिम एंट्री केवल मालिक कारण देकर सुधार सकते हैं।\nFAT/SNF सीमा: गाय FAT 2.5–5.0, SNF 8.0–9.0; भैंस FAT 5.0–11.0, SNF 8.0–10.5।"
+},
+"source": "fat_snf.md"
+},
+{
+"id": "fat_snf_rate_missing",
+"titles": {
+"en": "FAT/SNF rate not found — what to check",
+"mr": "FAT/SNF दर सापडत नाही — काय तपासावे",
+"hi": "FAT/SNF दर नहीं मिला — क्या जाँचें"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "fat snf rate not found no rate chart missing rate error fat snf error dar sapadat nahi rate nahi mila no active chart wrong fat snf rate why rate not found exact match",
+"body": {
+"en": "DairyPro uses the **exact** FAT and SNF values of the chart: there is no nearest value and the rate is never ₹0.\n- \"No active chart\": create a chart for that milk type, or check that its effective date is on or before the entry date and that it is active.\n- \"No rate for this combination\": the FAT or SNF entered is outside the chart's range or between its steps. Correct the value or add the row/column in the chart (as a new version).\n- A customer with a FAT/SNF fixed rate always gets that rate.",
+"mr": "DairyPro चार्टमधील **अचूक** FAT व SNF वापरते: जवळचे मूल्य घेतले जात नाही आणि दर कधीही ₹0 होत नाही.\n- \"सक्रिय चार्ट नाही\": त्या दूध प्रकारासाठी चार्ट बनवा, किंवा त्याची लागू तारीख नोंदीच्या तारखेआधीची आहे आणि तो सक्रिय आहे का ते तपासा.\n- \"या संयोजनासाठी दर नाही\": भरलेला FAT किंवा SNF चार्टच्या श्रेणीबाहेर आहे किंवा पायरीच्या मधला आहे. मूल्य दुरुस्त करा किंवा चार्टमध्ये (नवीन आवृत्ती करून) ओळ/स्तंभ जोडा.\n- ज्या ग्राहकाचा FAT/SNF निश्चित दर आहे त्याला नेहमी तोच दर लागतो.",
+"hi": "DairyPro चार्ट के **सटीक** FAT और SNF मान लेता है: पास का मान नहीं लिया जाता और दर कभी ₹0 नहीं होता।\n- \"सक्रिय चार्ट नहीं\": उस दूध प्रकार का चार्ट बनाएँ, या देखें कि उसकी लागू तारीख एंट्री की तारीख से पहले की है और वह सक्रिय है।\n- \"इस संयोजन का दर नहीं\": भरा गया FAT या SNF चार्ट की सीमा से बाहर है या स्टेप के बीच का है। मान सुधारें या चार्ट में (नया संस्करण बनाकर) पंक्ति/कॉलम जोड़ें।\n- जिस ग्राहक का FAT/SNF निश्चित दर है उसे हमेशा वही दर लगता है।"
+},
+"source": "fat_snf.md"
+},
+{
+"id": "fat_snf_receipt",
+"titles": {
+"en": "FAT/SNF receipts and summary",
+"mr": "FAT/SNF पावत्या आणि सारांश",
+"hi": "FAT/SNF रसीदें और सारांश"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "fat snf receipt fat snf report fat snf summary average fat average snf fat snf pavti fat snf milk summary",
+"body": {
+"en": "- FAT/SNF receipts are printed from **Receipt** like normal receipts (2 per A4 page) and show date-wise FAT, SNF, litres, rate and amount.\n- **Milk summary** in FAT/SNF mode shows litres, amount and quantity-weighted average FAT/SNF by milk type and slot, date-wise and customer-wise.",
+"mr": "- FAT/SNF पावत्या **पावती** पानावरूनच छापल्या जातात (एका A4 पानावर 2) आणि त्यात तारखेनुसार FAT, SNF, लिटर, दर व रक्कम असते.\n- FAT/SNF पद्धतीत **दूध सारांश** मध्ये दूध प्रकार व वेळेनुसार, तारखेनुसार आणि ग्राहकनिहाय लिटर, रक्कम आणि सरासरी FAT/SNF दिसते.",
+"hi": "- FAT/SNF रसीदें **रसीद** पेज से ही छपती हैं (एक A4 पेज पर 2) और उनमें तारीख-वार FAT, SNF, लीटर, दर और रकम होती है।\n- FAT/SNF मोड में **दूध सारांश** में दूध प्रकार और समय, तारीख और ग्राहक के अनुसार लीटर, रकम और औसत FAT/SNF दिखता है।"
+},
+"source": "fat_snf.md"
+},
+{
+"id": "milk_entry",
+"titles": {
+"en": "How to enter milk collection (litre × rate)",
+"mr": "दूध संकलन नोंद कशी करायची (लिटर × दर)",
+"hi": "दूध संग्रह की एंट्री कैसे करें (लीटर × दर)"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "milk entry enter milk collection add milk dudh nond dudh entry kashi karaychi morning evening cow buffalo litre submit doodh entry kaise kare दूध नोंद दूध जमा कसे दूध की एंट्री",
+"body": {
+"en": "1. Menu → **Milk collection**.\n2. Choose the **date** and the **slot** (morning / evening). The slot is preselected from the time: 15:00–23:59 is evening. Past dates are allowed; future dates are not.\n3. Find the customer by ID or name. For each customer, type the litres in the cow and/or buffalo box (only the milk types set on the customer are shown).\n4. Tap **Submit** on a row, or **Final submit (save all)** to save every filled row.\n5. If a quantity looks unusual, DairyPro shows a warning; check it and confirm to save.\nA second entry for the same customer, date, slot and milk type is refused (it is never overwritten). To correct an entry use **Edit entries**.\nWhen FAT/SNF mode is ON, this page opens the FAT/SNF collection page instead.",
+"mr": "1. मेनू → **दूध जमा** उघडा.\n2. **दिनांक** आणि **वेळ** (सकाळ / संध्याकाळ) निवडा. वेळ घड्याळानुसार आपोआप येते: दुपारी 3 ते रात्री 12 संध्याकाळ. जुनी तारीख चालते, भविष्यातील तारीख नाही.\n3. ग्राहक आयडी किंवा नावाने शोधा. प्रत्येक ग्राहकासमोर गाय आणि/किंवा म्हैस दुधाचे लिटर लिहा (ग्राहकाचा जो दूध प्रकार आहे तोच दिसतो).\n4. ओळीवर **सबमिट** दाबा किंवा सर्व भरलेल्या ओळी एकदम सेव्ह करण्यासाठी **अंतिम सबमिट (सर्व सेव्ह करा)** दाबा.\n5. प्रमाण असामान्य वाटल्यास इशारा येतो; तपासून खात्री केल्यावर सेव्ह होते.\nएकाच ग्राहकाची, त्याच तारखेची, त्याच वेळेची आणि त्याच दूध प्रकाराची दुसरी नोंद स्वीकारली जात नाही (जुनी बदलली जात नाही). दुरुस्तीसाठी **नोंदी बदला** वापरा.\nFAT/SNF पद्धत चालू असल्यास हे पान FAT/SNF संकलन पानावर जाते.",
+"hi": "1. मेनू → **दूध संकलन** खोलें।\n2. **तारीख** और **समय** (सुबह / शाम) चुनें। समय घड़ी से अपने आप आता है: दोपहर 3 से रात 12 तक शाम। पुरानी तारीख चलती है, भविष्य की नहीं।\n3. ग्राहक को ID या नाम से खोजें। हर ग्राहक के सामने गाय और/या भैंस के दूध के लीटर लिखें (ग्राहक का जो दूध प्रकार है वही दिखता है)।\n4. पंक्ति पर **सबमिट** दबाएँ या सभी भरी पंक्तियाँ एक साथ सेव करने के लिए **अंतिम सबमिट (सभी सेव करें)** दबाएँ।\n5. मात्रा असामान्य लगे तो चेतावनी आती है; जाँचकर पुष्टि करने पर सेव होती है।\nएक ही ग्राहक, तारीख, समय और दूध प्रकार की दूसरी एंट्री स्वीकार नहीं होती (पुरानी बदली नहीं जाती)। सुधार के लिए **प्रविष्टियाँ बदलें** का उपयोग करें।\nFAT/SNF मोड चालू हो तो यह पेज FAT/SNF संग्रह पेज खोलता है।"
+},
+"source": "milk.md"
+},
+{
+"id": "edit_entries",
+"titles": {
+"en": "How to correct or delete a milk entry",
+"mr": "दूध नोंद दुरुस्त किंवा रद्द कशी करायची",
+"hi": "दूध एंट्री कैसे सुधारें या हटाएँ"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "edit entry correct mistake wrong entry delete entry change litres nond badla chukichi nond dudusti galat entry sudhar edit milk update entries नोंदी बदला चुकीची नोंद",
+"body": {
+"en": "- Litre-rate entries: Menu → **Edit entries**, choose the customer and the date range, tap **Load data**, change the litres and tap **Update entries**. Food sack entries can be corrected on the same page.\n- FAT/SNF entries: Menu → **Edit entries** (FAT/SNF), choose the date, tap **Edit** on the entry, change FAT, SNF, litres, date or slot and give a reason. The rate is looked up again from the chart. An entry that was finalised can be corrected by the owner only.\n- Every change is recorded in the audit log.",
+"mr": "- लिटर-दर नोंदी: मेनू → **नोंदी बदला**, ग्राहक आणि तारखा निवडा, **डेटा आणा** दाबा, लिटर बदला आणि **नोंदी अपडेट करा** दाबा. पेंडच्या नोंदीही याच पानावर दुरुस्त होतात.\n- FAT/SNF नोंदी: मेनू → **नोंदी बदला (FAT/SNF)**, तारीख निवडा, नोंदीवर **बदला** दाबा, FAT, SNF, लिटर, तारीख किंवा वेळ बदला आणि दुरुस्तीचे कारण लिहा. दर पुन्हा चार्टमधून घेतला जातो. अंतिम (Final) केलेली नोंद फक्त मालक दुरुस्त करू शकतात.\n- प्रत्येक बदल ऑडिट लॉगमध्ये नोंदवला जातो.",
+"hi": "- लीटर-दर एंट्री: मेनू → **प्रविष्टियाँ बदलें**, ग्राहक और तारीखें चुनें, **डेटा लाएँ** दबाएँ, लीटर बदलें और **प्रविष्टियाँ अपडेट करें** दबाएँ। पशु आहार की एंट्री भी यहीं सुधरती हैं।\n- FAT/SNF एंट्री: मेनू → **प्रविष्टियाँ बदलें (FAT/SNF)**, तारीख चुनें, एंट्री पर **बदलें** दबाएँ, FAT, SNF, लीटर, तारीख या समय बदलें और कारण लिखें। दर फिर से चार्ट से लिया जाता है। फाइनल की गई एंट्री केवल मालिक सुधार सकते हैं।\n- हर बदलाव ऑडिट लॉग में दर्ज होता है।"
+},
+"source": "milk.md"
+},
+{
+"id": "milk_summary_report",
+"titles": {
+"en": "How to see daily, customer-wise and period milk reports",
+"mr": "दैनिक, ग्राहकनिहाय आणि कालावधीचे दूध अहवाल कसे पाहायचे",
+"hi": "दैनिक, ग्राहक-वार और अवधि की दूध रिपोर्ट कैसे देखें"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "report milk summary daily report monthly report customer wise report collection report date range dudh saransh ahval report kasa pahaycha customer report vendor range summary milk summary report कसा पहायचा रिपोर्ट",
+"body": {
+"en": "- **Milk summary**: choose From and To dates and tap **View summary**. It shows morning/evening cow and buffalo litres and the totals for the period.\n- **Customer report**: choose the dates and the customers (all, or numbers like 1-50 or 1,2,10-20) to see each customer's morning/evening cow and buffalo milk.\n- Dashboard → **Reports**: Customer Details, Milk Collection Details (date range, Excel download) and Milk by vehicle.\n- In FAT/SNF mode the milk summary also shows average FAT, SNF and rate.\n- Staff can open Milk summary and Customer report; money reports are for the owner.",
+"mr": "- **दूध सारांश**: पासून व पर्यंत तारीख निवडा आणि **सारांश पहा** दाबा. सकाळ/संध्याकाळ गाय व म्हैस दूध आणि कालावधीचे एकूण दिसते.\n- **ग्राहक Report**: तारखा आणि ग्राहक (सर्व, किंवा 1-50 / 1,2,10-20 असे क्रमांक) निवडा; प्रत्येक ग्राहकाचे सकाळ/संध्याकाळ गाय-म्हैस दूध दिसते.\n- Dashboard → **Reports**: Customer Details, Milk Collection Details (तारखा, Excel डाउनलोड) आणि गाडीप्रमाणे दूध.\n- FAT/SNF पद्धतीत दूध सारांशात सरासरी FAT, SNF आणि दरही दिसतो.\n- स्टाफ दूध सारांश आणि ग्राहक Report उघडू शकतात; पैशाचे अहवाल मालकासाठी आहेत.",
+"hi": "- **दूध सारांश**: से और तक तारीख चुनें और **सारांश देखें** दबाएँ। सुबह/शाम गाय व भैंस का दूध और अवधि का कुल दिखता है।\n- **ग्राहक रिपोर्ट**: तारीखें और ग्राहक (सभी, या 1-50 / 1,2,10-20 जैसे नंबर) चुनें; हर ग्राहक का सुबह/शाम गाय-भैंस दूध दिखता है।\n- Dashboard → **Reports**: Customer Details, Milk Collection Details (तारीखें, Excel डाउनलोड) और वाहन-वार दूध।\n- FAT/SNF मोड में दूध सारांश में औसत FAT, SNF और दर भी दिखता है।\n- स्टाफ दूध सारांश और ग्राहक रिपोर्ट खोल सकते हैं; पैसों की रिपोर्ट मालिक के लिए हैं।"
+},
+"source": "milk.md"
+},
+{
+"id": "dashboard",
+"titles": {
+"en": "What the dashboard shows",
+"mr": "डॅशबोर्डवर काय दिसते",
+"hi": "डैशबोर्ड पर क्या दिखता है"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "dashboard home page today work home screen dashboard kay dakhavto aajcha kaam",
+"body": {
+"en": "The dashboard (HOME) shows today's morning and evening milk and the number of customers, with shortcuts to Milk collection, Food sack, Edit entries, Advance, New customer, Receipts, rates and the reports.",
+"mr": "डॅशबोर्ड (HOME) वर आजचे सकाळ व संध्याकाळचे दूध आणि ग्राहकांची संख्या दिसते, तसेच दूध जमा, पेंड, नोंदी बदला, ॲडव्हान्स, नवीन ग्राहक, पावती, दर आणि अहवाल यांचे शॉर्टकट असतात.",
+"hi": "डैशबोर्ड (HOME) पर आज का सुबह और शाम का दूध और ग्राहकों की संख्या दिखती है, साथ में दूध संकलन, पशु आहार, प्रविष्टियाँ बदलें, एडवांस, नया ग्राहक, रसीद, दर और रिपोर्ट के शॉर्टकट होते हैं।"
+},
+"source": "milk.md"
+},
+{
+"id": "advance",
+"titles": {
+"en": "How to give or deduct an advance",
+"mr": "ॲडव्हान्स कसा द्यायचा किंवा कापायचा",
+"hi": "एडवांस कैसे दें या काटें"
+},
+"roles": [
+"owner"
+],
+"keywords": "advance add advance give advance deduct advance advance entry uchal advance kasa bharaycha advance kaise de deduction kapat advance vaja karne advance edit advance delete ॲडव्हान्स कसा द्यायचा उचल",
+"body": {
+"en": "1. Menu → OPERATIONS → **Advance**.\n2. Choose the date and search the customer. The customer's **available advance balance** is shown.\n3. Enter the amount and tap **Advance** to give money, or **Deduct** to recover part of an outstanding advance (a deduction cannot be more than the balance).\n4. The **transaction history** lists every advance and deduction; entries can be edited or deleted there (the balance is checked again).\n**Advance Report** shows advances and deductions for a date range.",
+"mr": "1. मेनू → OPERATIONS → **ॲडव्हान्स** उघडा.\n2. दिनांक निवडा आणि ग्राहक शोधा. ग्राहकाचा **उपलब्ध शिल्लक ॲडव्हान्स** दिसतो.\n3. रक्कम भरा आणि पैसे देण्यासाठी **ॲडव्हान्स** दाबा, किंवा बाकी ॲडव्हान्समधून कपात करण्यासाठी **वजा करा** दाबा (कपात शिल्लकपेक्षा जास्त होऊ शकत नाही).\n4. **व्यवहार इतिहास** मध्ये प्रत्येक ॲडव्हान्स व कपात दिसते; तिथे Edit किंवा Delete करता येते (शिल्लक पुन्हा तपासली जाते).\n**Advance Report** मध्ये तारखांच्या कालावधीतील ॲडव्हान्स व कपात दिसते.",
+"hi": "1. मेनू → OPERATIONS → **एडवांस** खोलें।\n2. तारीख चुनें और ग्राहक खोजें। ग्राहक का **उपलब्ध बकाया एडवांस** दिखता है।\n3. रकम भरें और पैसे देने के लिए **एडवांस** दबाएँ, या बकाया में से कटौती के लिए **कटौती करें** दबाएँ (कटौती बकाया से ज़्यादा नहीं हो सकती)।\n4. **लेन-देन इतिहास** में हर एडवांस और कटौती दिखती है; वहाँ Edit या Delete कर सकते हैं (बकाया फिर से जाँचा जाता है)।\n**Advance Report** में तारीखों की अवधि के एडवांस और कटौती दिखती हैं।"
+},
+"source": "money.md"
+},
+{
+"id": "advance_rules",
+"titles": {
+"en": "How advance deductions affect the payment and the balance",
+"mr": "ॲडव्हान्स कपातीचा पेमेंट आणि शिल्लकवर कसा परिणाम होतो",
+"hi": "एडवांस कटौती भुगतान और बकाया पर कैसे असर करती है"
+},
+"roles": [
+"owner"
+],
+"keywords": "advance balance remaining advance how deduction works advance calculation payable formula final amount baki advance shillak advance hishob kasa hoto remaining balance calculate customer balance",
+"body": {
+"en": "For any period (calculation, payment, receipt):\n- **Final payable = milk amount − food sack − advance deducted in the period.**\n- **Remaining advance = all advances − all deductions up to the period end.** It is shown and carried forward, never deducted a second time.\nSo an advance reduces a payment only when you record a deduction for it.",
+"mr": "कोणत्याही कालावधीसाठी (हिशोब, पेमेंट, पावती):\n- **अंतिम देय रक्कम = दुधाची रक्कम − पेंड − त्या कालावधीत कापलेला ॲडव्हान्स.**\n- **बाकी ॲडव्हान्स = कालावधीच्या शेवटपर्यंतचे सर्व ॲडव्हान्स − सर्व कपात.** तो दाखवला जातो आणि पुढे नेला जातो, पुन्हा कापला जात नाही.\nम्हणजे ॲडव्हान्सची कपात नोंदवल्यावरच पेमेंट कमी होते.",
+"hi": "किसी भी अवधि के लिए (हिसाब, भुगतान, रसीद):\n- **अंतिम देय रकम = दूध की रकम − पशु आहार − उस अवधि में काटा गया एडवांस।**\n- **बकाया एडवांस = अवधि के अंत तक के सभी एडवांस − सभी कटौती।** यह दिखाया और आगे ले जाया जाता है, दोबारा नहीं काटा जाता।\nयानी एडवांस की कटौती दर्ज करने पर ही भुगतान कम होता है।"
+},
+"source": "money.md"
+},
+{
+"id": "food_sack",
+"titles": {
+"en": "How to enter food sacks (feed) for customers",
+"mr": "ग्राहकांना पेंड / खाद्य पोती कशी नोंदवायची",
+"hi": "ग्राहकों को पशु आहार (दाना) कैसे दर्ज करें"
+},
+"roles": [
+"owner",
+"staff"
+],
+"keywords": "manage food sacks food sack records food sack entry pend entry feed entry pend kasa bharaycha food sack kaise de dana entry khadya pote entry food sack deduction sack quantity पेंड भर पेंड कशी नोंदवायची",
+"body": {
+"en": "1. Menu → **Food sack**.\n2. Set the date, search the customer, choose the food sack item and the quantity (number of sacks).\n3. Tap **Submit** per row or **Final submit**.\nThe amount (quantity × the item's rate) is deducted from the customer's payment for that period. Corrections: **Edit entries** → food sack entries.",
+"mr": "1. मेनू → **पेंड** उघडा.\n2. दिनांक सेट करा, ग्राहक शोधा, पेंड प्रकार आणि संख्या (पोती) निवडा.\n3. ओळीवर **सबमिट** किंवा **अंतिम सबमिट** दाबा.\nरक्कम (संख्या × त्या पेंडचा दर) त्या कालावधीच्या ग्राहकाच्या पेमेंटमधून वजा होते. दुरुस्ती: **नोंदी बदला** → खाद्य पोती नोंदी.",
+"hi": "1. मेनू → **पशु आहार** खोलें।\n2. तारीख सेट करें, ग्राहक खोजें, पशु आहार का प्रकार और संख्या (बोरी) चुनें।\n3. पंक्ति पर **सबमिट** या **अंतिम सबमिट** दबाएँ।\nरकम (संख्या × उस आइटम का दर) उस अवधि के ग्राहक के भुगतान से कटती है। सुधार: **प्रविष्टियाँ बदलें** → पशु आहार एंट्री।"
+},
+"source": "money.md"
+},
+{
+"id": "calculation_payment",
+"titles": {
+"en": "Calculation and payment pages",
+"mr": "हिशोब आणि पेमेंट पान",
+"hi": "हिसाब और भुगतान पेज"
+},
+"roles": [
+"owner"
+],
+"keywords": "calculation payment hishob payment kase pahayche payable amount final payment customer payment page calculate money customer balance payment report bank report excel",
+"body": {
+"en": "- **Accounts** (हिशोब): choose a customer and the From/To dates, tap **Calculate**. It shows cow/buffalo milk per slot with amounts, food sack cost, advance deducted, final payable and remaining advance.\n- **Payment**: choose the dates and tap **Get payment** to see every customer's final payable for the period.\n- **Generate Bank Report** (Settings → Bank Settings first): Excel file of payments with customers' bank details for the chosen dates.",
+"mr": "- **हिशोब**: ग्राहक आणि पासून/पर्यंत तारीख निवडा, **हिशोब काढा** दाबा. सकाळ/संध्याकाळ गाय-म्हैस दूध व रक्कम, पेंड खर्च, ॲडव्हान्स वजा, शेवटची देय रक्कम आणि बाकी ॲडव्हान्स दिसतो.\n- **पेमेंट**: तारखा निवडून **पेमेंट मिळवा** दाबा; प्रत्येक ग्राहकाची त्या कालावधीची अंतिम देय रक्कम दिसते.\n- **Generate Bank Report** (आधी Settings → Bank Settings भरा): निवडलेल्या तारखांचे पेमेंट व ग्राहकांच्या बँक माहितीची Excel फाइल.",
+"hi": "- **हिसाब**: ग्राहक और से/तक तारीख चुनें, **हिसाब निकालें** दबाएँ। सुबह/शाम गाय-भैंस दूध और रकम, पशु आहार खर्च, एडवांस कटौती, अंतिम देय रकम और बकाया एडवांस दिखता है।\n- **भुगतान**: तारीखें चुनकर **भुगतान देखें** दबाएँ; हर ग्राहक की उस अवधि की अंतिम देय रकम दिखती है।\n- **Generate Bank Report** (पहले Settings → Bank Settings भरें): चुनी तारीखों के भुगतान और ग्राहकों की बैंक जानकारी की Excel फाइल।"
+},
+"source": "money.md"
+},
+{
+"id": "receipts",
+"titles": {
+"en": "How to generate and print receipts",
+"mr": "पावती कशी काढायची आणि छापायची",
+"hi": "रसीद कैसे बनाएँ और प्रिंट करें"
+},
+"roles": [
+"owner"
+],
+"keywords": "receipt generate receipt print receipt pavti kashi kadhaychi receipt kaise nikale bill slip print customers 1-10 receipt date range a4 4 receipts पावती रसीद",
+"body": {
+"en": "1. Menu → FINANCE → **Receipt**.\n2. Choose the **from** and **to** dates.\n3. Optional: type customer numbers such as `1-10, 15, 36-56` (empty = all) and tap **Apply**.\n4. Tap **Print** — simple receipts print 4 per A4 page, FAT/SNF receipts 2 per page; long receipts get their own page.\nEach receipt shows date-wise morning/evening milk, rates, milk amount, food sack, advance deducted, final payable and the advance balance. Customers can also see their receipts in the customer portal.",
+"mr": "1. मेनू → FINANCE → **पावती** उघडा.\n2. **पासून** आणि **पर्यंत** तारीख निवडा.\n3. हवे असल्यास ग्राहक क्रमांक लिहा, उदा. `1-10, 15, 36-56` (रिकामे = सर्व) आणि **लागू करा** दाबा.\n4. **प्रिंट करा** दाबा — साध्या पावत्या एका A4 पानावर 4, FAT/SNF पावत्या 2; मोठी पावती स्वतंत्र पानावर.\nप्रत्येक पावतीत तारखेनुसार सकाळ/संध्याकाळ दूध, दर, दुधाची रक्कम, पेंड, ॲडव्हान्स वजा, अंतिम देय रक्कम आणि ॲडव्हान्स शिल्लक असते. ग्राहक त्यांच्या पोर्टलमध्येही पावत्या पाहू शकतात.",
+"hi": "1. मेनू → FINANCE → **रसीद** खोलें।\n2. **से** और **तक** तारीख चुनें।\n3. चाहें तो ग्राहक नंबर लिखें, जैसे `1-10, 15, 36-56` (खाली = सभी) और **लागू करें** दबाएँ।\n4. **प्रिंट करें** दबाएँ — साधारण रसीदें एक A4 पेज पर 4, FAT/SNF रसीदें 2; लंबी रसीद अलग पेज पर।\nहर रसीद में तारीख-वार सुबह/शाम दूध, दर, दूध की रकम, पशु आहार, एडवांस कटौती, अंतिम देय रकम और बकाया एडवांस होता है। ग्राहक अपने पोर्टल में भी रसीदें देख सकते हैं।"
+},
+"source": "money.md"
+},
+{
+"id": "milk_rate",
+"titles": {
+"en": "How to add or change the milk rate (litre × rate system)",
+"mr": "दूध दर कसा जोडायचा किंवा बदलायचा (लिटर × दर पद्धत)",
+"hi": "दूध दर कैसे जोड़ें या बदलें (लीटर × दर पद्धति)"
+},
+"roles": [
+"owner"
+],
+"keywords": "milk rate add rate change rate update rate dudh dar dar kasa badlaycha rate kaise badle price per litre cow rate buffalo rate दूध दर दर जोडा दर बदला",
+"body": {
+"en": "1. Menu → SYSTEM → **Milk rate**.\n2. Under **Add new rate** choose the **from date**, the animal (cow or buffalo) and the rate in ₹ per litre, then tap **Add rate**.\n3. A rate applies from its date until a newer rate starts. To change the price, add a new rate with the new start date; old entries keep the rate of their own date.\n4. The list of existing rates can be deleted from the same page (only rates added by mistake).\nHow the amount is calculated: for each entry, litres × the rate valid on that entry's date. If a customer has a special rate (Customer-wise rate), that rate is used instead.",
+"mr": "1. मेनू → SYSTEM → **दूध दर** उघडा.\n2. **नवीन दर जोडा** मध्ये **पासून तारीख**, प्राणी (गायीचे / म्हशीचे दूध) आणि दर (₹/लिटर) भरा आणि **दर जोडा** दाबा.\n3. दर त्याच्या तारखेपासून पुढचा नवीन दर लागू होईपर्यंत चालतो. दर बदलायचा असेल तर नवीन तारखेसह नवीन दर जोडा; जुन्या नोंदींना त्यांच्या तारखेचाच दर राहतो.\n4. विद्यमान दर याच पानावरून काढता येतात (फक्त चुकून जोडलेले).\nरक्कम कशी मोजली जाते: प्रत्येक नोंदीसाठी लिटर × त्या तारखेचा दर. ग्राहकाचा खास दर (Customer नुसार दूध दर) असल्यास तोच वापरला जातो.",
+"hi": "1. मेनू → SYSTEM → **दूध दर** खोलें।\n2. **नया दर जोड़ें** में **से तारीख**, पशु (गाय / भैंस का दूध) और दर (₹/लीटर) भरें और **दर जोड़ें** दबाएँ।\n3. दर अपनी तारीख से अगले नए दर तक चलता है। दर बदलना हो तो नई तारीख के साथ नया दर जोड़ें; पुरानी एंट्री का दर उनकी तारीख वाला ही रहता है।\n4. मौजूदा दर इसी पेज से हटाए जा सकते हैं (केवल गलती से जोड़े गए)।\nरकम कैसे बनती है: हर एंट्री के लिए लीटर × उस तारीख का दर। ग्राहक का विशेष दर हो तो वही लगता है।"
+},
+"source": "rates.md"
+},
+{
+"id": "customer_rate",
+"titles": {
+"en": "Customer-wise (special) milk rate",
+"mr": "ग्राहकनिहाय (खास) दूध दर",
+"hi": "ग्राहक-वार (विशेष) दूध दर"
+},
+"roles": [
+"owner"
+],
+"keywords": "customer rate vendor special rate special rate customer wise rate fixed rate grahak dar khas dar ek grahakala vegla dar customer ka alag rate vendor rate Customer नुसार दूध दर",
+"body": {
+"en": "1. Dashboard → **Customer-wise milk rate** (Vendor Special Milk Rate).\n2. Select one or more customers (search by name or code, or Select all).\n3. Enter the cow rate and/or buffalo rate and the **effective date**, then **Save**.\nThe special rate applies from that date. An empty cow or buffalo rate falls back to the normal rate. Rates set for the litre-rate system and for the FAT/SNF system are kept separately; a FAT/SNF fixed rate ignores FAT and SNF.",
+"mr": "1. Dashboard → **Customer नुसार दूध दर** उघडा.\n2. एक किंवा अधिक ग्राहक निवडा (नाव/कोडने शोधा किंवा सर्व निवडा).\n3. गाय आणि/किंवा म्हैस दर आणि **Effective Date** भरून **Save** करा.\nखास दर त्या तारखेपासून लागू होतो. गाय किंवा म्हैस दर रिकामा ठेवल्यास सामान्य दर लागतो. लिटर-दर पद्धतीचे आणि FAT/SNF पद्धतीचे ग्राहक दर वेगळे ठेवले जातात; FAT/SNF मधील निश्चित दर FAT व SNF विचारात घेत नाही.",
+"hi": "1. Dashboard → **ग्राहक-वार दूध दर** खोलें।\n2. एक या ज़्यादा ग्राहक चुनें (नाम/कोड से खोजें या सभी चुनें)।\n3. गाय और/या भैंस का दर और **Effective Date** भरकर **Save** करें।\nविशेष दर उस तारीख से लागू होता है। गाय या भैंस का दर खाली हो तो सामान्य दर लगता है। लीटर-दर और FAT/SNF के ग्राहक दर अलग रखे जाते हैं; FAT/SNF का निश्चित दर FAT और SNF नहीं देखता।"
+},
+"source": "rates.md"
+},
+{
+"id": "wrong_rate",
+"titles": {
+"en": "Troubleshooting a wrong or zero milk rate",
+"mr": "चुकीचा किंवा शून्य दूध दर — काय तपासावे",
+"hi": "गलत या शून्य दूध दर — क्या जाँचें"
+},
+"roles": [
+"owner"
+],
+"keywords": "wrong rate rate zero amount zero incorrect rate amount wrong rate galat dar chukicha dar rakkam chukichi 0 rupaye rate not applied problem",
+"body": {
+"en": "- Amount is ₹0: no milk rate exists for that milk type on or before the entry's date. Add a rate with an earlier **from date** in Milk rate.\n- Amount uses an old price: the new rate's from date is after the entry date. Rates apply by the entry's date, not by today.\n- One customer gets a different price: check Customer-wise milk rate for that customer.\n- FAT/SNF mode: see \"FAT/SNF rate not found\".",
+"mr": "- रक्कम ₹0: त्या दूध प्रकारासाठी नोंदीच्या तारखेला किंवा आधी दूध दर नाही. 'दूध दर' मध्ये आधीची **पासून तारीख** देऊन दर जोडा.\n- जुना दर लागतो: नवीन दराची पासून तारीख नोंदीच्या तारखेनंतरची आहे. दर नोंदीच्या तारखेनुसार लागतो, आजच्या नाही.\n- एका ग्राहकाला वेगळा दर: त्या ग्राहकाचा 'Customer नुसार दूध दर' तपासा.\n- FAT/SNF पद्धत: \"FAT/SNF दर सापडत नाही\" पहा.",
+"hi": "- रकम ₹0: उस दूध प्रकार के लिए एंट्री की तारीख पर या पहले कोई दर नहीं है। 'दूध दर' में पहले की **से तारीख** के साथ दर जोड़ें।\n- पुराना दर लग रहा है: नए दर की तारीख एंट्री की तारीख के बाद की है। दर एंट्री की तारीख से लगता है, आज से नहीं।\n- एक ग्राहक का दर अलग: उस ग्राहक का ग्राहक-वार दूध दर देखें।\n- FAT/SNF मोड: \"FAT/SNF दर नहीं मिला\" देखें।"
+},
+"source": "rates.md"
+},
+{
+"id": "food_sack_rate",
+"titles": {
+"en": "How to add or update food sack (feed) rates",
+"mr": "खाद्य पोती (पेंड) दर कसा जोडायचा किंवा बदलायचा",
+"hi": "पशु आहार (दाना) दर कैसे जोड़ें या बदलें"
+},
+"roles": [
+"owner"
+],
+"keywords": "food sack rate feed rate pend rate khadya dar sack price add sack type company name dana rate food rate update खाद्य दर पेंड दर",
+"body": {
+"en": "1. Menu → SYSTEM → **Food sack rates**.\n2. Under \"add new food sack\" enter the company / item name and the rate in ₹ per sack, then tap **Add**.\n3. To change a price use **Update food sack rate**: choose the item, enter the new rate and save. Items no longer sold can be removed.\nThe rate is saved on each food sack entry, so later price changes do not change old entries.",
+"mr": "1. मेनू → SYSTEM → **खाद्य दर** उघडा.\n2. \"नवीन खाद्य पोती जोडा\" मध्ये कंपनीचे नाव आणि दर (₹ प्रति पोते) भरा आणि **जोडा** दाबा.\n3. दर बदलण्यासाठी **खाद्य पोती दर अपडेट करा**: पोते निवडा, नवीन दर भरा आणि सेव्ह करा. न विकले जाणारे प्रकार काढता येतात.\nप्रत्येक पेंड नोंदीवर तिचा दर सेव्ह होतो, त्यामुळे नंतर दर बदलला तरी जुन्या नोंदी बदलत नाहीत.",
+"hi": "1. मेनू → SYSTEM → **पशु आहार दर** खोलें।\n2. \"नया पशु आहार जोड़ें\" में कंपनी का नाम और दर (₹ प्रति बोरी) भरें और **जोड़ें** दबाएँ।\n3. दर बदलने के लिए **दर अपडेट करें**: आइटम चुनें, नया दर भरें और सेव करें। जो आइटम अब नहीं बिकते उन्हें हटा सकते हैं।\nहर एंट्री पर उसका दर सेव होता है, इसलिए बाद में दर बदलने से पुरानी एंट्री नहीं बदलतीं।"
+},
+"source": "rates.md"
+}
+],
+"heads": [
+"ofline colection syncronisation vork oflen nondi sink calte oflen entri sink kam ofline internet nahi netvork ofline mode no internet net nahi tari entri ofline caleg ofline vorks ofline colection pva",
+"ofline entris not syncronising oflen nondi sink nahit oflen entri sink nahin ho rahin sync feled sync sync ofline entri sync entris sync nahi jaly syncronijation feled ofline entris stuk veting entris nids reviv bloked duplicate sesion ekspired sync nahi ho rah",
+"login otp forgoten pasvord login otp pasvard visralyas login otp pasvard bul jane login pasvord forgot pasvord reset pasvord otp not received otp verifi acount signup create acount pasvord visarlo pasvord bul gay login otp nahi pasvard visralat login",
+"ad manage staf staf jodayc vyavstapit staf joden sanbalen staf ad staf driver manager staf login staf pasvord reset disable staf staf jodayc staf ad kare employi vorker vehicle number staf jodayc",
+"setings language teme setingj tim setings tim setings language cange language marati englis hindi badl teme dark mode bank setings acount deri id language badle badl",
+"subscription fri trial reneval sabskripsan mofat trayal nutnikran sabskripsan fri trayal rinyual subscription plan trial renev reneval payment plan price ekspiri 399 1199 1999 subscription gyayc plan renev trial divas",
+"bakup instaling ap analysis pages bekap ap instol vislesan pane bekap ep instol vislesan pej bakup restore eksport dovnload dat instal ap pva home scrin ad home prediction vendor performance analysis bakup gyayc ap instal",
+"derypro asistant canot derypro sahayak nahi derypro sahayak nahin asistant catbot e bot you limitations read canot modifi catbot e asistant help",
+"ad nev customer navin grahak jodayc nay grahak joden ad nev customer vendor farmer navin grahak jodne jod nay customer ad register customer navin grahak jod nay grahak",
+"viv searc edit delete customers grahak yadi pahne sodne badlane kinv kadne grahak suci dekn kojn badlan hatan customer list viv searc edit delete customer grahak yadi sod badl edit customer remove customer detels grahak yadi grahak badl grahak kad",
+"customer portal customer login grahak portal grahak login grahak portal grahak login customer login portal farmer ap customer dasboard deri id mobile grahak login customer disel customer side ap",
+"fat snf mode svitc it fat snf padat mhanje calu band fat snf mod ise calu band karen fat snf mode calculation mode svitc enable fat snf padat calu band calculation mode setings rate system fat snf system calu kare",
+"create cange fat snf rate cart fat snf dar cart banvayc kinv badlayc fat snf dar cart banaen badlen fat snf cart rate cart create cart nev cart configure fat snf cart banvayc cart edit nev version matriks fat snf rate table standard rate step dar cart cart banv",
+"enter fat snf colection finalise slot fat snf nond vel antim final fat snf entri karen samai fenal karen fat snf entri fat snf colection enter fat snf finalije final submit pending entris finalise slot saved final status fat snf nond antim sabmit fat snf entri",
+"fat snf rate not found cek fat snf dar sapdat nahi tapasave fat snf dar nahin jancen fat snf rate not found no rate cart mising rate fat snf dar sapadat nahi rate nahi no active cart fat snf rate rate not found eksact matc",
+"fat snf receipts sumari fat snf pavty sarans fat snf rasiden sarans fat snf receipt fat snf report fat snf sumari average fat average snf fat snf pavti fat snf sumari",
+"enter colection rate sanklan nond litar dar sangrah entri karen litar dar entri enter colection ad nond entri morning evening cov bufalo submit entri nond entri",
+"corect delete entri nond durust kinv rad entri sudaren hataen edit entri corect mistake entri delete entri cange litres nond badl cukici nond dudusti entri sudar edit update entris nondi badl cukici nond",
+"si deli customer vise period reports denik grahkanihai kalavdice ahval pahayce denik grahak avdi riport deken report sumari deli report montli report customer vise report colection report date range sarans ahval report pahayc customer report vendor range sumari sumari report pahayc riport",
+"dasboard sovs desbordvar diste desbord dikt dasboard home page todai vork home scrin dasboard dakavto ajc kam",
+"deduct advance advhans dyayc kinv kapayc edvans den katen advance ad advance advance deduct advance advance entri ucal advance barayc advance deduction kapat advance vaj advance edit advance delete advhans dyayc ucal",
+"advance deductions afect payment balance advhans kapatic pement silkavar parinam edvans katoti bugtan bakay asar karti advance balance remening advance deduction vorks advance calculation payable formul final baki advance silak advance hisob remening balance calculate customer balance",
+"enter fud saks fid customers grahkan pend kadi poti nondvayci grahkon pasu ahar dan darj karen manage fud saks fud sak records fud sak entri pend entri fid entri pend barayc fud sak dan entri kady pote entri fud sak deduction sak kuantiti pend bar pend nondvayci",
+"calculation payment pages hisob pement pan hisab bugtan pej calculation payment hisob payment pahayce payable final payment customer payment page calculate moni customer balance payment report bank report ekscel",
+"generate print receipts pavti kadayci capayci rasid banaen print karen receipt generate receipt print receipt pavti kadayci receipt nikale bil slip print customers 1 10 receipt date range 4 4 receipts pavti rasid",
+"ad cange rate rate system dar jodayc kinv badlayc litar dar padat dar joden badlen litar dar padti rate ad rate cange rate update rate dar dar badlayc rate badle price cov rate bufalo rate dar dar jod dar badl",
+"customer vise special rate grahkanihai dar grahak vises dar customer rate vendor special rate special rate customer vise rate fiksed rate grahak dar dar ek grahakal vegl dar customer alag rate vendor rate customer nusar dar",
+"troublesuting jero rate cukic kinv suni dar tapasave suni dar jancen rate rate jero jero incorect rate rate dar cukic dar cukici 0 rate not aplid",
+"ad update fud sak fid rates kadi poti pend dar jodayc kinv badlayc pasu ahar dan dar joden badlen fud sak rate fid rate pend rate kady dar sak price ad sak type compani name dan rate fud rate update kadi dar pend dar"
+],
+"texts": [
+"open derypro online once after tat te ap and te pages you opened vork ofline milk litre and fat snf fud sak and advance entris made ofline are saved on te fone saved on tis device veting for syncronijation sucesfuli syncronijed sync runs otomaticali vhen te internet is bak and everi minute vhile entris vet an entri leaves te fone onli after te server confirms it payments otp finalising a fat snf slot advance deductions edits and oter balance dependent actions nid internet do not clear te brovser s site dat vhile te header sovs veting entris te asistant itself nids internet and canot si entris stil veting on a fone derypro ekd intranetvar ugd tyanantar ap ani ugdaleli pane oflen caltat oflen kelely dud litar va fat snf pend ani advhans nondi fonvar sevh hotat ya divhesvar sevh sinkci vat yasvi sink intranet alyavar ani nondi tanblely astan dar minital sink apoap hote sarvhrane katri dilyavrac nond fonvarun jate pement otp fat snf vel antim karne advhans kapat badal ityadisati intranet lagte varcy bagat tanblely nondi disat astan brojrac set det saf karu nak sahaykal intranet lagte ani fonvar tanblely nondi tyal disat nahit derypro ek bar intranet par kolen uske bad ep or kole gae pej oflen calte hen। oflen ki ge dud litar or fat snf pasu ahar or edvans entri fon par sev hoti hen is dives par sev sink ki pratiks safal sink । intranet ane par or entri ruki hon to har minat sink apne ap hot he। sarvar ki pusti ke bad hi entri fon se hati he। bugtan otp fat snf samai fenal karn edvans katoti badlav adi ke li intranet cahi। upar ruki entri diken to brojar ka set det saf na karen। sahayak ko intranet cahi or fon par ruki entri use nahin diktin।",
+"tap te sync status buton in te header ofline entris and read te status of eac entri sesion ekspired log in agen te entris are kept and sync aftervards nids confirmation an unusual kuantiti cek and tap confirm duplicate te same customer date slot alreadi has an entri from anoter device it is never overvriten discard or corect it belongs to anoter deri te entri vas made under a diferent login it never syncs into tis deri feled temporarili it retris otomaticali you can tap retri varcy bagatil sink stiti batan ofline entris ugd ani pratyek nondici stiti vac sesion ekspired punh login kar nondi rahtat ani nantar sink hotat nids confirmation asamani praman tapasun confirm dab duplicate tyac grahak tarik veleci nond dusऱy divhesvarun adic ahe ti badlali jat nahi discard kar kinv durust kar dusऱy dearici nond dusऱy loginmadun keli hoti ti ya dearit kadic sink hot nahi tatpurti aysasvi apoap punh prayatn hoto retri dabu sakt upar sink stiti batan ofline entris kolen or har entri ki stiti paden sesion ekspired fir se login karen entri rahti hen or bad men sink hoti hen। nids confirmation asamani matr jankar confirm dabaen। duplicate usi grahak tarik samai ki entri dusre dives se pahle se he use badl nahin jata। discard karen ya sudaren। dusri deyri ki entri dusre login se ki ge ti yah is deyri men kabi sink nahin hoti। astayi vifal apne ap fir kosis hoti he retri dab sakte hen।",
+"nev acount login page create acount deri name emel fone pasvord a 6 digit otp is e meled to verifi te acount forgot pasvord login page forgot pasvord enter your e mel send otp enter te otp set a nev pasvord te otp ekspires after a fev minutes tu mani vrong tris are bloked for a vhile staf login after te staf member s pasvord a 6 digit otp is e meled to te ovner vho tels it to te staf member otp not received cek te e mel adres and te spam folder vet a minute and rekuest agen navin kate login pan kate tayar kar dearice nav i mel fon pasvard kate padtalnisati 6 anki otp i melvar yeto pasvard visralat login pan pasvard visralat i mel otp patv otp bar navin pasvard tev otp kahi minitant sanpto kup vel cukic barlyas tod vel tanbave lagte staf login stafcy pasvardnantar 6 anki otp malkacy i melvar jato malak to stafl sangtat otp ala nahi i mel pat ani spem foldar tapas ek minit tanbun punh magv nay kat login pej kat banaen deyri ka nam i mel fon pasvarda। kat satyapan ke li 6 ankon ka otp i mel par ata he। pasvard bul gae login pej pasvard bul gae i mel otp bejen otp baren nay pasvard raken। otp kuc minat men katm hot he bahut bar galat barne par kuc der rukn padt he। staf login staf ke pasvard ke bad 6 ankon ka otp malik ke i mel par jat he malik use staf ko batate hen। otp nahin aya i mel pat or spem foldar deken ek minat rukar fir mangen।",
+"1 setings manage staf ad staf name e mel login id pasvord and vehicle number 2 te staf list lets you edit reset pasvord disable enable or delete a staf member staf can enter milk and fud saks edit entris and si milk sumaris and customer reports ti canot si moni payments advances rates customers contact or bank detels setings or receipts 1 setings manage staf ad staf nav i mel login id pasvard ani gadi nanbar 2 staf yadit edit reset pasvord disable enable kinv delete kart yete staf dud va pend nondvu sakto nondi badlu sakto ani dud sarans va grahak report pahu sakto pesaci mahiti pement advhans dar grahkance sanpark bank tapsil setingj kinv pavty stafl disat nahit 1 setings manage staf ad staf nam i mel login id pasvard or gadi nanbra। 2 staf suci men edit reset pasvord disable enable ya delete kar sakte hen। staf dud or pasu ahar darj kar sakt he entri badal sakt he or dud sarans va grahak riport dek sakt he। peson ki jankari bugtan edvans dar grahkon ke sanpark benk vivran setings ya rasiden staf ko nahin diktin।",
+"language te svitcer in te header or setings language marati englis hindi it is saved on your acount and on tis device setings also has milk calculation mode ovner fat snf entri varning limits teme ligt dark acount deri name deri id manage staf bank setings bakup learn derypro and contact bas varc bas badal kinv setings language marati englis hindi ti tumcy katyavar ani ya divhesvar sevh hote setings madye milk calculation mode malak fat snf nond isar maryad teme ligt dark acount dearice nav deri id manage staf bank setings bakup learn derypro ani contact ahe bas upar bas badlen ya setings language marati englis hindi । yah apke kate or is dives par sev hoti he। setings men milk calculation mode malik fat snf entri cetavni sim teme ligt dark acount deyri ka nam deri id manage staf bank setings bakup learn derypro or contact he।",
+"a 20 dai fri trial starts at te deri s first login plans montli ₹ 399 6 monts ₹ 1,199 yearli ₹ 1,999 ped troug rajorpai from subscription ovner onli if te plan is not active ovners and staf can stil log in open setings acount subscription and pai oter pages return to te subscription page te customer portal stays readable payment done but plan not active subscription cek payment status dearicy pahily loginpasun 20 divsanc mofat trayal suru hoto plen masik ₹ 399 6 mahine ₹ 1,199 varsik ₹ 1,999 subscription madun rajorpai ne bar fakt malak plen sakri naslyas malak va staf login karu saktat setings acount subscription ugdun pese baru saktat itar pane subscription panavar jatat grahak portal vact yete pese barle pan plen calu nahi subscription cek payment status deyri ke pahle login se 20 din ka fri trayal suru hot he। plan masik ₹ 399 6 mahine ₹ 1,199 varsik ₹ 1,999 subscription se rajorpai dvar bugtan keval malik । plan sakri na ho to malik or staf login kar sakte hen setings acount subscription kolkar bugtan kar sakte hen baki pej subscription pej par jate hen। grahak portal pad ja sakt he। bugtan hua par plan calu nahin subscription cek payment status ।",
+"bakup setings bakup system bakup mi dat dovnloads your deri s dat bakup histori lists earlir files vhole database restore is for platform administrators onli instal te ap android crome menu instal ap ifone safari sare ad to home scrin open it online once after instaling milk prediction and vendor performance menu analysis estimate tomorov s milk per customer and rate hov steadi eac customer s supli is ti are estimates not records bekap setings bakup system bakup mi dat ne tumcy dearic det donlod hoto bakup histori madye juny fel distat purn detabes restore fakt pletform adminsati ahe ap instol android crome menu instal ap ifone safari sare ad to home scrin instolnantar ekd intranetvar ugd milk prediction ani vendor performance menu analysis pratyek grahkace udyace dud andaje sangtat ani dud kiti niymit ahe te dakvatat he andaj ahet nondi nahit bekap setings bakup system bakup mi dat se apki deyri ka det donlod hot he bakup histori men purani felen dikti hen। pure detabes ka restore keval pletform edmin ke li he। ep instol android crome menu instal ap ifone safari sare ad to home scrin । instol ke bad ek bar intranet par kolen। milk prediction or vendor performance menu analysis har grahak ke kal ke dud ka anuman or saple kitni niymit he yah dikate hen। ye anuman hen rikord nahin।",
+"te asistant reads tis deri s records and te derypro guide it ansvers in marati hindi or englis also typed in englis leters it never canges ads or deletes records never sovs anoter deri s dat and sovs moni onli to te ovner entris stil veting on a fone ofline are not visible to it sahayak ya dearicy nondi ani derypro margdarsik vacto to marati hindi kinv ingrjit ingrji aksrant lihilelehi utar deto to kadihi nondi badlat jodat kinv kadat nahi itar dearici mahiti dakvat nahi ani pesaci mahiti fakt malkal dakvato fonvar oflen tanblely nondi tyal disat nahit sahayak is deyri ke rikord or derypro ged padt he। vah marati hindi ya angreji men angreji aksron men lik bi javab det he। vah kabi rikord nahin badlat jodt ya hatat dusri deyri ka det nahin dikat or peson ki jankari keval malik ko dikat he। fon par oflen ruki entri use nahin diktin।",
+"1 open te menu customers nev customer 2 enter te customer s name marati te englis name is filed otomaticali you can edit it 3 te customer id is sugested otomaticali you mai cange it it must be unikue in your deri 4 enter te vilage cuse te milk type cov bufalo or cov bufalo and te fone number 5 bank detels ifsc acount number bank name branc are optional and are used for te bank report 6 tap ad customer onli te deri ovner can ad customers 1 menu customers navin grahak ugd 2 grahkace nav lih englis name apoap barle jate have tar badl 3 grahak id apoap yeto hav tar badlu sakt tumcy dearit to ekmev asav 4 gav dud prakar gayice mhasice gai mhes ani fon nanbar bar 5 bank mahiti ifsc kate kramank bankece nav sak ecik ahe ti bank riportsati vaprali jate 6 grahak jod dab grahak fakt deari malak jodu saktat 1 menu customers nay grahak kolen। 2 grahak ka nam liken। englis name apne ap bart he cahen to badlen। 3 grahak id apne ap ata he cahen to badal sakte hen apki deyri men vah alag hon cahi । 4 ganv dud prakar gai bens gai bens or fon nanbar baren। 5 benk jankari ifsc kat nanbar benk nam sak veklpik he yah benk riport men kam ati he। 6 grahak joden dabaen। grahak keval deyri malik jod sakte hen।",
+"menu customers customer list sovs everi customer type an id or a name in te searc boks to filter tap edit on a customer to cange te name englis name vilage milk type fone or bank detels ten save delete asks for confirmation deleting a customer also deletes tat customer s milk fud sak and advance records so use it onli for customers aded bi mistake derypro has no separate active inactive status for customers menu customers grahak yadi madye sarv grahak distat sod boksmadye aydi kinv nav lihun sod grahkavril edit dabun nav englis nav gav dud prakar fon kinv bank mahiti badl ani sevh kar delete kartan katri vicarli jate grahak kadlyas tyacy dud pend ani advhanscy nondihi kadly jatat fakt cukun jodlely grahkasati vapr derypro madye grahkasati vegli sakri niskri stiti nahi menu customers grahak suci men sabi grahak dikte hen। koj boks men id ya nam likar kojen। grahak par edit dabakar nam englis nam ganv dud prakar fon ya benk jankari badlen or sev karen। delete karte samai pusti mangi jati he। grahak hatane par uski dud pasu ahar or edvans ki entri bi hat jati hen keval galti se jode grahak ke li upyog karen। derypro men grahak ke li alag sakri niskri stiti nahin he।",
+"your customers can si teir ovn records 1 ti open te derypro login page and cuse customer login customer login 2 ti enter your deri id sovn in setings acount e g dm 000001 and te mobile number saved on teir customer record 3 ti si todai s milk milk histori payment histori receipts fud sak advance and notifications ti canot cange anyting if a customer canot log in cek te mobile number on teir customer record tumce grahak svatahcy nondi pahu saktat 1 derypro login panavar grahak login customer login nivd 2 tumc deri id setings acount madye disto uda dm 000001 ani grahkacy nonditil mobel nanbar tak 3 ajce dud dud itihas pement itihas pavty pend advhans ani sucn distat grahak kahihi badlu sakat nahit grahak login hot nasel tar tyacy nonditil mobel nanbar tapas apke grahak apne rikord dek sakte hen 1 derypro login pej par grahak login customer login cunen। 2 apk deri id setings acount men dikt he jese dm 000001 or grahak ki entri men sev mobel nanbar dalen। 3 aj ka dud dud itihas bugtan itihas rasiden dan edvans or sucnaen dikti hen। grahak kuc nahin badal sakte। login na ho to grahak ki entri men mobel nanbar jancen।",
+"of litre rate te amount is litres te milk rate of te date on fat snf everi entri also has fat and snf and te rate comes from te active fat snf rate cart svitc it in setings milk calculation mode ovner onli svitcing never revrites histori a period tat contens bot kinds of entris is setled vit bot so no milk goes unped vhile fat snf mode is on litre rate colection pages refuse nev entris band litar dar rakam litar tya tarkec dud dar calu fat snf pratyek nondit fat ani snf asto ani dar sakri fat snf dar cartmadun yeto setings milk calculation mode madye badl fakt malak padat badlalyane juny nondi badlat nahit donhi prakarcy nondi aslely kalavdic hisob donhinsah hoto tyamule kontehi dud binpesace rahat nahi fat snf calu astan litar dar panavar navin nond hot nahi band litar dar rakam litar us tarik ka dud dara। calu fat snf har entri men fat or snf hot he or dar sakri fat snf dar cart se ata he। setings milk calculation mode men badlen keval malik । mod badlane se purani entri nahin badlatin। donon tarah ki entri vali avdi ka hisab donon se hot he koi dud bin bugtan ke nahin rahta। fat snf calu rahte litar dar pej par ne entri nahin hoti।",
+"1 menu system fat snf rate cart nev cart 2 give te cart a name cuse te milk cov bufalo or one cart for bot and te efective date 3 enter te fat and snf range and steps te standard fat snf and its rate and hov muc te rate canges per fat and snf step ten tap generate rate table 4 cek or edit ani cel you can ad fat rovs or snf columns and tap save cart to cange rates later use nev version on te cart entris alreadi saved kip te rate ti vere saved vit carts can be made active or inactive te nevest active cart for te specific milk type cov bufalo vins over a bot cart 1 menu system fat snf dar cart navin cart 2 cartce nav dud gai mhes kinv donhisati ek cart ani lagu tarik bar 3 fat ani snf ci sreni va payri standard fat snf va tyac dar ani pratyek payril dar kiti badlato te bar ani daranc takt tayar kar dab 4 kontahi dar tapas badl fat oli kinv snf stanb jodt yetat ani cart sevh kar nantar dar badlayce aslyas cartvar navin avruti vapr adi sevh jalely nondinc dar badlat nahi cart sakri niskri kart yeto gai kinv mhes satic navin sakri cart donhi cartpeks adi vapral jato 1 menu system fat snf dar cart nay cart । 2 cart ka nam dud gai bens ya donon ke li ek cart or lagu tarik baren। 3 fat or snf ki sim va step standard fat snf va usk dar or har step par dar kitn badlat he baren or dar talik banaen dabaen। 4 koi bi dar jancen badlen fat pankti ya snf kolam jod sakte hen or cart sev karen । bad men dar badlane ke li cart par nay sanskran banaen pahle sev entri ka dar nahin badlata। cart sakri niskri kar sakte hen। gai ya bens ka nay sakri cart donon vale cart se pahle lagt he।",
+"1 menu milk colection opens te fat snf page vhen te mode is on 2 cuse date and slot find te customer enter fat snf and litres te rate and amount apear from te cart before you save 3 tap submit per rov or final submit save al entris are first saved finalising te slot marks tem final an entri tat is saved but not final is vhat te asistant reports as pending finalised entris can be corected onli bi te ovner vit a reason fat and snf limits cov fat 2.5 5.0 and snf 8.0 9.0 bufalo fat 5.0 11.0 and snf 8.0 10.5 1 menu dud jam fat snf calu aslyas fat snf pan ugdate 2 tarik va vel nivd grahak sod fat snf ani litar bar sevh karnyadic cartmadun dar va rakam diste 3 olivar sabmit kinv antim sabmit sarv nond kar dab nondi adi sevh hotat vel antim final kelyavar tya antim hotat sevh ahe pan antim nahi asi nond sahayak baki pending mhanun dakvato antim nond fakt malak karan deun durust karu saktat fat snf maryad gai fat 2.5 5.0 snf 8.0 9.0 mhes fat 5.0 11.0 snf 8.0 10.5 1 menu dud sanklan fat snf calu ho to fat snf pej kult he । 2 tarik va samai cunen grahak kojen fat snf or litar baren। sev se pahle hi cart se dar or rakam dikti he। 3 pankti par sabmit ya antim sabmit sabi darj karen dabaen। entri pahle sev hoti hen samai fenal karne par ve antim hoti hen। sev par antim nahin esi entri ko sahayak baki pending batat he। antim entri keval malik karan dekar sudar sakte hen। fat snf sim gai fat 2.5 5.0 snf 8.0 9.0 bens fat 5.0 11.0 snf 8.0 10.5 ।",
+"derypro uses te eksact fat and snf values of te cart tere is no nearest value and te rate is never ₹ 0 no active cart create a cart for tat milk type or cek tat its efective date is on or before te entri date and tat it is active no rate for tis combination te fat or snf entered is outside te cart s range or betvin its steps corect te value or ad te rov column in te cart as a nev version a customer vit a fat snf fiksed rate alvays gets tat rate derypro cartmadil acuk fat va snf vaprate javlace muli getle jat nahi ani dar kadihi ₹ 0 hot nahi sakri cart nahi tya dud prakarasati cart banv kinv tyaci lagu tarik nondicy tarkeadici ahe ani to sakri ahe ka te tapas ya sanyojnasati dar nahi barlel fat kinv snf cartcy srenibaher ahe kinv payricy madl ahe muli durust kar kinv cartmadye navin avruti karun ol stanb jod jya grahkac fat snf niscit dar ahe tyal nehmi toc dar lagto derypro cart ke satik fat or snf man let he pas ka man nahin liy jat or dar kabi ₹ 0 nahin hota। sakri cart nahin us dud prakar ka cart banaen ya deken ki uski lagu tarik entri ki tarik se pahle ki he or vah sakri he। is sanyojan ka dar nahin bar gay fat ya snf cart ki sim se bahar he ya step ke bic ka he। man sudaren ya cart men nay sanskran banakar pankti kolam joden। jis grahak ka fat snf niscit dar he use hames vahi dar lagt he।",
+"fat snf receipts are printed from receipt like normal receipts 2 per a 4 page and sov date vise fat snf litres rate and amount milk sumari in fat snf mode sovs litres amount and kuantiti veigted average fat snf bi milk type and slot date vise and customer vise fat snf pavty pavti panavrunac caply jatat eka a 4 panavar 2 ani tyat tarkenusar fat snf litar dar va rakam aste fat snf padtit dud sarans madye dud prakar va velenusar tarkenusar ani grahkanihai litar rakam ani sarasri fat snf diste fat snf rasiden rasid pej se hi capti hen ek a 4 pej par 2 or unmen tarik var fat snf litar dar or rakam hoti he। fat snf mod men dud sarans men dud prakar or samai tarik or grahak ke anusar litar rakam or osat fat snf dikt he।",
+"1 menu milk colection 2 cuse te date and te slot morning evening te slot is preselected from te time 15 00 23 59 is evening past dates are aloved future dates are not 3 find te customer bi id or name for eac customer type te litres in te cov and or bufalo boks onli te milk types set on te customer are sovn 4 tap submit on a rov or final submit save al to save everi filed rov 5 if a kuantiti luks unusual derypro sovs a varning cek it and confirm to save a second entri for te same customer date slot and milk type is refused it is never overvriten to corect an entri use edit entris vhen fat snf mode is on tis page opens te fat snf colection page instead 1 menu dud jam ugd 2 dinank ani vel sakal sandyakal nivd vel gadyalanusar apoap yete dupari 3 te ratri 12 sandyakal juni tarik calte bavisyatil tarik nahi 3 grahak aydi kinv navane sod pratyek grahkasmor gai ani kinv mhes dudace litar lih grahkac jo dud prakar ahe toc disto 4 olivar sabmit dab kinv sarv barlely oli ekdam sevh karnyasati antim sabmit sarv sevh kar dab 5 praman asamani vatlyas isar yeto tapasun katri kelyavar sevh hote ekac grahkaci tyac tarkeci tyac veleci ani tyac dud prakaraci dusri nond svikarli jat nahi juni badlali jat nahi durustisati nondi badl vapr fat snf padat calu aslyas he pan fat snf sanklan panavar jate 1 menu dud sanklan kolen। 2 tarik or samai subah sam cunen। samai gadi se apne ap ata he dofar 3 se rat 12 tak sama। purani tarik calti he bavisi ki nahin। 3 grahak ko id ya nam se kojen। har grahak ke samne gai or ya bens ke dud ke litar liken grahak ka jo dud prakar he vahi dikt he । 4 pankti par sabmit dabaen ya sabi bari panktiyan ek sat sev karne ke li antim sabmit sabi sev karen dabaen। 5 matr asamani lage to cetavni ati he jankar pusti karne par sev hoti he। ek hi grahak tarik samai or dud prakar ki dusri entri svikar nahin hoti purani badli nahin jati । sudar ke li pravistiyan badlen ka upyog karen। fat snf mod calu ho to yah pej fat snf sangrah pej kolt he।",
+"litre rate entris menu edit entris cuse te customer and te date range tap load dat cange te litres and tap update entris fud sak entris can be corected on te same page fat snf entris menu edit entris fat snf cuse te date tap edit on te entri cange fat snf litres date or slot and give a reason te rate is luked up agen from te cart an entri tat vas finalised can be corected bi te ovner onli everi cange is recorded in te odit log litar dar nondi menu nondi badl grahak ani tark nivd det ana dab litar badl ani nondi apdet kar dab pendcy nondihi yac panavar durust hotat fat snf nondi menu nondi badl fat snf tarik nivd nondivar badl dab fat snf litar tarik kinv vel badl ani durustice karan lih dar punh cartmadun getl jato antim final keleli nond fakt malak durust karu saktat pratyek badal odit logmadye nondval jato litar dar entri menu pravistiyan badlen grahak or tariken cunen det laen dabaen litar badlen or pravistiyan apdet karen dabaen। pasu ahar ki entri bi yahin sudrati hen। fat snf entri menu pravistiyan badlen fat snf tarik cunen entri par badlen dabaen fat snf litar tarik ya samai badlen or karan liken। dar fir se cart se liy jat he। fenal ki ge entri keval malik sudar sakte hen। har badlav odit log men darj hot he।",
+"milk sumari cuse from and to dates and tap viv sumari it sovs morning evening cov and bufalo litres and te totals for te period customer report cuse te dates and te customers al or numbers like 1 50 or 1,2,10 20 to si eac customer s morning evening cov and bufalo milk dasboard reports customer detels milk colection detels date range ekscel dovnload and milk bi vehicle in fat snf mode te milk sumari also sovs average fat snf and rate staf can open milk sumari and customer report moni reports are for te ovner dud sarans pasun va paryant tarik nivd ani sarans pah dab sakal sandyakal gai va mhes dud ani kalavdice ekun diste grahak report tark ani grahak sarv kinv 1 50 1,2,10 20 ase kramank nivd pratyek grahkace sakal sandyakal gai mhes dud diste dasboard reports customer detels milk colection detels tark ekscel donlod ani gadiprmane dud fat snf padtit dud saransat sarasri fat snf ani darhi disto staf dud sarans ani grahak report ugdu saktat pesace ahval malkasati ahet dud sarans se or tak tarik cunen or sarans deken dabaen। subah sam gai va bens ka dud or avdi ka kul dikt he। grahak riport tariken or grahak sabi ya 1 50 1,2,10 20 jese nanbar cunen har grahak ka subah sam gai bens dud dikt he। dasboard reports customer detels milk colection detels tariken ekscel donlod or vahan var duda। fat snf mod men dud sarans men osat fat snf or dar bi dikt he। staf dud sarans or grahak riport kol sakte hen peson ki riport malik ke li hen।",
+"te dasboard home sovs todai s morning and evening milk and te number of customers vit sortcuts to milk colection fud sak edit entris advance nev customer receipts rates and te reports desbord home var ajce sakal va sandyakalce dud ani grahkanci sanky diste tasec dud jam pend nondi badl advhans navin grahak pavti dar ani ahval yance sortkat astat desbord home par aj ka subah or sam ka dud or grahkon ki sanky dikti he sat men dud sanklan pasu ahar pravistiyan badlen edvans nay grahak rasid dar or riport ke sortkat hote hen।",
+"1 menu operations advance 2 cuse te date and searc te customer te customer s avelable advance balance is sovn 3 enter te amount and tap advance to give moni or deduct to recover part of an outstanding advance a deduction canot be more tan te balance 4 te transaction histori lists everi advance and deduction entris can be edited or deleted tere te balance is ceked agen advance report sovs advances and deductions for a date range 1 menu operations advhans ugd 2 dinank nivd ani grahak sod grahkac uplabd silak advhans disto 3 rakam bar ani pese denyasati advhans dab kinv baki advhansmadun kapat karnyasati vaj kar dab kapat silkapeks jast hou sakat nahi 4 vyavhar itihas madye pratyek advhans va kapat diste tite edit kinv delete kart yete silak punh tapasli jate advance report madye tarkancy kalavditil advhans va kapat diste 1 menu operations edvans kolen। 2 tarik cunen or grahak kojen। grahak ka uplabd bakay edvans dikt he। 3 rakam baren or pese dene ke li edvans dabaen ya bakay men se katoti ke li katoti karen dabaen katoti bakay se jyad nahin ho sakti । 4 len den itihas men har edvans or katoti dikti he vahan edit ya delete kar sakte hen bakay fir se janc jat he । advance report men tarikon ki avdi ke edvans or katoti dikti hen।",
+"for ani period calculation payment receipt final payable milk amount fud sak advance deducted in te period remening advance al advances al deductions up to te period end it is sovn and carid forvard never deducted a second time so an advance reduces a payment onli vhen you record a deduction for it kontyahi kalavdisati hisob pement pavti antim di rakam dudaci rakam pend tya kalavdit kaplel advhans baki advhans kalavdicy sevtapryantce sarv advhans sarv kapat to dakval jato ani pude nel jato punh kapl jat nahi mhanje advhansci kapat nondvalyavrac pement kami hote kisi bi avdi ke li hisab bugtan rasid antim di rakam dud ki rakam pasu ahar us avdi men kat gay edvansa। bakay edvans avdi ke ant tak ke sabi edvans sabi katoti। yah dikay or age le jay jat he dobar nahin kat jata। yani edvans ki katoti darj karne par hi bugtan kam hot he।",
+"1 menu fud sak 2 set te date searc te customer cuse te fud sak item and te kuantiti number of saks 3 tap submit per rov or final submit te amount kuantiti te item s rate is deducted from te customer s payment for tat period corections edit entris fud sak entris 1 menu pend ugd 2 dinank set kar grahak sod pend prakar ani sanky poti nivd 3 olivar sabmit kinv antim sabmit dab rakam sanky tya pendc dar tya kalavdicy grahkacy pementmadun vaj hote durusti nondi badl kadi poti nondi 1 menu pasu ahar kolen। 2 tarik set karen grahak kojen pasu ahar ka prakar or sanky bori cunen। 3 pankti par sabmit ya antim sabmit dabaen। rakam sanky us etam ka dar us avdi ke grahak ke bugtan se kati he। sudar pravistiyan badlen pasu ahar entri।",
+"acounts hisob cuse a customer and te from to dates tap calculate it sovs cov bufalo milk per slot vit amounts fud sak cost advance deducted final payable and remening advance payment cuse te dates and tap get payment to si everi customer s final payable for te period generate bank report setings bank setings first ekscel file of payments vit customers bank detels for te cosen dates hisob grahak ani pasun paryant tarik nivd hisob kad dab sakal sandyakal gai mhes dud va rakam pend karc advhans vaj sevtaci di rakam ani baki advhans disto pement tark nivdun pement milv dab pratyek grahkaci tya kalavdici antim di rakam diste generate bank report adi setings bank setings bar nivdalely tarkance pement va grahkancy bank mahitici ekscel fel hisab grahak or se tak tarik cunen hisab nikalen dabaen। subah sam gai bens dud or rakam pasu ahar karc edvans katoti antim di rakam or bakay edvans dikt he। bugtan tariken cunkar bugtan deken dabaen har grahak ki us avdi ki antim di rakam dikti he। generate bank report pahle setings bank setings baren cuni tarikon ke bugtan or grahkon ki benk jankari ki ekscel fela।",
+"1 menu finance receipt 2 cuse te from and to dates 3 optional type customer numbers suc as 1 10 15 36 56 empti al and tap apli 4 tap print simple receipts print 4 per a 4 page fat snf receipts 2 per page long receipts get teir ovn page eac receipt sovs date vise morning evening milk rates milk amount fud sak advance deducted final payable and te advance balance customers can also si teir receipts in te customer portal 1 menu finance pavti ugd 2 pasun ani paryant tarik nivd 3 have aslyas grahak kramank lih uda 1 10 15 36 56 rikame sarv ani lagu kar dab 4 print kar dab sady pavty eka a 4 panavar 4 fat snf pavty 2 moti pavti svatantr panavar pratyek pavtit tarkenusar sakal sandyakal dud dar dudaci rakam pend advhans vaj antim di rakam ani advhans silak aste grahak tyancy portlamdyehi pavty pahu saktat 1 menu finance rasid kolen। 2 se or tak tarik cunen। 3 cahen to grahak nanbar liken jese 1 10 15 36 56 kali sabi or lagu karen dabaen। 4 print karen dabaen sadaran rasiden ek a 4 pej par 4 fat snf rasiden 2 lanbi rasid alag pej para। har rasid men tarik var subah sam dud dar dud ki rakam pasu ahar edvans katoti antim di rakam or bakay edvans hot he। grahak apne portal men bi rasiden dek sakte hen।",
+"1 menu system milk rate 2 under ad nev rate cuse te from date te animal cov or bufalo and te rate in ₹ per litre ten tap ad rate 3 a rate aplis from its date until a never rate starts to cange te price ad a nev rate vit te nev start date old entris kip te rate of teir ovn date 4 te list of eksisting rates can be deleted from te same page onli rates aded bi mistake hov te amount is calculated for eac entri litres te rate valid on tat entri s date if a customer has a special rate customer vise rate tat rate is used instead 1 menu system dud dar ugd 2 navin dar jod madye pasun tarik prani gayice mhasice dud ani dar ₹ litar bar ani dar jod dab 3 dar tyacy tarkepasun pudc navin dar lagu hoipryant calto dar badlayc asel tar navin tarkesah navin dar jod juny nondin tyancy tarkecac dar rahto 4 vidyman dar yac panavrun kadt yetat fakt cukun jodlele rakam kasi mojli jate pratyek nondisati litar tya tarkec dar grahkac kas dar customer nusar dud dar aslyas toc vapral jato 1 menu system dud dar kolen। 2 nay dar joden men se tarik pasu gai bens ka dud or dar ₹ litar baren or dar joden dabaen। 3 dar apni tarik se agle nae dar tak calt he। dar badlan ho to ne tarik ke sat nay dar joden purani entri ka dar unki tarik val hi raht he। 4 mojud dar isi pej se hatae ja sakte hen keval galti se jode gae । rakam kese banti he har entri ke li litar us tarik ka dara। grahak ka vises dar ho to vahi lagt he।",
+"1 dasboard customer vise milk rate vendor special milk rate 2 select one or more customers searc bi name or code or select al 3 enter te cov rate and or bufalo rate and te efective date ten save te special rate aplis from tat date an empti cov or bufalo rate fals bak to te normal rate rates set for te litre rate system and for te fat snf system are kept separateli a fat snf fiksed rate ignores fat and snf 1 dasboard customer nusar dud dar ugd 2 ek kinv adik grahak nivd nav kodne sod kinv sarv nivd 3 gai ani kinv mhes dar ani efective date barun save kar kas dar tya tarkepasun lagu hoto gai kinv mhes dar rikam tevlyas samani dar lagto litar dar padtice ani fat snf padtice grahak dar vegle tevle jatat fat snf madil niscit dar fat va snf vicarat get nahi 1 dasboard grahak var dud dar kolen। 2 ek ya jyad grahak cunen nam kod se kojen ya sabi cunen । 3 gai or ya bens ka dar or efective date barkar save karen। vises dar us tarik se lagu hot he। gai ya bens ka dar kali ho to samani dar lagt he। litar dar or fat snf ke grahak dar alag rake jate hen fat snf ka niscit dar fat or snf nahin dekta।",
+"amount is ₹ 0 no milk rate eksists for tat milk type on or before te entri s date ad a rate vit an earlir from date in milk rate amount uses an old price te nev rate s from date is after te entri date rates apli bi te entri s date not bi todai one customer gets a diferent price cek customer vise milk rate for tat customer fat snf mode si fat snf rate not found rakam ₹ 0 tya dud prakarasati nondicy tarkel kinv adi dud dar nahi dud dar madye adici pasun tarik deun dar jod jun dar lagto navin daraci pasun tarik nondicy tarkenantraci ahe dar nondicy tarkenusar lagto ajcy nahi eka grahkal vegl dar tya grahkac customer nusar dud dar tapas fat snf padat fat snf dar sapdat nahi pah rakam ₹ 0 us dud prakar ke li entri ki tarik par ya pahle koi dar nahin he। dud dar men pahle ki se tarik ke sat dar joden। puran dar lag rah he nae dar ki tarik entri ki tarik ke bad ki he। dar entri ki tarik se lagt he aj se nahin। ek grahak ka dar alag us grahak ka grahak var dud dar deken। fat snf mod fat snf dar nahin mil deken।",
+"1 menu system fud sak rates 2 under ad nev fud sak enter te compani item name and te rate in ₹ per sak ten tap ad 3 to cange a price use update fud sak rate cuse te item enter te nev rate and save items no longer sold can be removed te rate is saved on eac fud sak entri so later price canges do not cange old entris 1 menu system kadi dar ugd 2 navin kadi poti jod madye kanpnice nav ani dar ₹ prati pote bar ani jod dab 3 dar badlanyasati kadi poti dar apdet kar pote nivd navin dar bar ani sevh kar na vikle janare prakar kadt yetat pratyek pend nondivar tic dar sevh hoto tyamule nantar dar badlal tari juny nondi badlat nahit 1 menu system pasu ahar dar kolen। 2 nay pasu ahar joden men kanpni ka nam or dar ₹ prati bori baren or joden dabaen। 3 dar badlane ke li dar apdet karen etam cunen nay dar baren or sev karen। jo etam ab nahin bikte unhen hat sakte hen। har entri par usk dar sev hot he isli bad men dar badlane se purani entri nahin badlatin।"
+]
+}

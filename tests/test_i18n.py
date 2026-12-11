@@ -60,7 +60,8 @@ PAGES = ["/", "/milk_collection", "/food_sack", "/advance", "/advance/report", "
          "/milk_summary", "/vendor_range_summary", "/milk_rate", "/vendor_rate", "/food_sack_rate",
          "/settings", "/account", "/subscription", "/staff_list", "/add_staff", "/bank_settings",
          "/about", "/privacy", "/terms", "/contact", "/learn", "/backup_page",
-         "/vehicle_milk_report", "/milk_prediction", "/vendor_performance", "/offline"]
+         "/vehicle_milk_report", "/milk_prediction", "/vendor_performance", "/offline",
+         "/reports/customer-details", "/reports/milk-collection-details"]
 
 
 def visible_text(page_html):

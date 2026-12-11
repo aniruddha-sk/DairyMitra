@@ -60,7 +60,8 @@
     "material-symbols:eco-outline": "leaf", "material-symbols:download-rounded": "download",
     "material-symbols:download-outline": "download", "material-symbols:download": "download",
     "material-symbols:calculate-outline": "calculator",
-    "material-symbols:agriculture-outline": "wheat"
+    "material-symbols:agriculture-outline": "wheat",
+    "material-symbols:group-outline": "users"
   };
 
   function nameFor(el) {

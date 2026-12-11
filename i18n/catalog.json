@@ -1089,7 +1089,7 @@
   "mr": "तारीख DD/MM/YYYY अशी टाका.",
   "en": "Enter the date as DD/MM/YYYY.",
   "hi": "तारीख DD/MM/YYYY के रूप में दर्ज करें।",
-  "js": true
+  "js": false
  },
  {
   "mr": "नोंदी या डिव्हाइसवर सेव्ह आहेत. सिंक करण्यासाठी सबस्क्रिप्शन नूतनीकरण करा.",
@@ -5913,7 +5913,7 @@
   "mr": "पर्यंत",
   "en": "to",
   "hi": "तक",
-  "js": false
+  "js": true
  },
  {
   "mr": "पर्यंत तारीख",
@@ -7306,5 +7306,257 @@
   "en": "Used for all screens, messages and printed receipts. Saved on your account and on this device.",
   "hi": "सभी स्क्रीन, संदेशों और प्रिंट की गई रसीदों के लिए उपयोग होती है। आपके खाते और इस डिवाइस पर सेव होती है।",
   "js": false
+ },
+ {
+  "mr": "सरासरी दर",
+  "en": "Average Rate",
+  "hi": "औसत दर",
+  "js": false
+ },
+ {
+  "mr": "सरासरी SNF",
+  "en": "Average SNF",
+  "hi": "औसत SNF",
+  "js": false
+ },
+ {
+  "mr": "बँकेचे नाव",
+  "en": "Bank Name",
+  "hi": "बैंक का नाम",
+  "js": false
+ },
+ {
+  "mr": "CLR",
+  "en": "CLR",
+  "hi": "CLR",
+  "js": false
+ },
+ {
+  "mr": "कोड",
+  "en": "Code",
+  "hi": "कोड",
+  "js": false
+ },
+ {
+  "mr": "ग्राहक तपशील",
+  "en": "Customer Details",
+  "hi": "ग्राहक विवरण",
+  "js": false
+ },
+ {
+  "mr": "Excel डाउनलोड करा",
+  "en": "Download Excel",
+  "hi": "Excel डाउनलोड करें",
+  "js": false
+ },
+ {
+  "mr": "FAT/SNF पद्धत: निवडलेल्या ग्राहकांना हा निश्चित दर FAT/SNF न पाहता लागू होतो. प्रभावी तारखेपासूनच्या नोंदी या दराने पुन्हा मोजल्या जातात.",
+  "en": "FAT/SNF system: this fixed rate applies to the selected customers regardless of FAT/SNF. Entries from the effective date are recalculated at this rate.",
+  "hi": "FAT/SNF पद्धति: चुने गए ग्राहकों पर यह निश्चित दर FAT/SNF देखे बिना लागू होती है। प्रभावी तारीख से की प्रविष्टियाँ इस दर से फिर से गिनी जाती हैं।",
+  "js": false
+ },
+ {
+  "mr": "पहिले नाव",
+  "en": "First Name",
+  "hi": "पहला नाम",
+  "js": false
+ },
+ {
+  "mr": "आडनाव",
+  "en": "Last Name",
+  "hi": "उपनाम",
+  "js": false
+ },
+ {
+  "mr": "दूध पद्धत",
+  "en": "Milk System",
+  "hi": "दूध पद्धति",
+  "js": false
+ },
+ {
+  "mr": "दर सापडला नाही.",
+  "en": "Rate not found.",
+  "hi": "दर नहीं मिला।",
+  "js": false
+ },
+ {
+  "mr": "वेळ",
+  "en": "Shift",
+  "hi": "पाली",
+  "js": false
+ },
+ {
+  "mr": "साधी",
+  "en": "Simple",
+  "hi": "साधारण",
+  "js": false
+ },
+ {
+  "mr": "{count} ग्राहकांसाठी दर सेव्ह झाला.",
+  "en": "Rate saved for {count} customer(s).",
+  "hi": "{count} ग्राहकों के लिए दर सेव हुई।",
+  "js": false
+ },
+ {
+  "mr": "{count} निवडले",
+  "en": "{count} selected",
+  "hi": "{count} चुने गए",
+  "js": true
+ },
+ {
+  "mr": "{skipped} नोंदींसाठी FAT/SNF दर चार्टमध्ये दर सापडला नाही; त्यांचा जुना दर कायम ठेवला.",
+  "en": "No rate was found in the FAT/SNF rate chart for {skipped} entries; their previous rate was kept.",
+  "hi": "{skipped} प्रविष्टियों के लिए FAT/SNF दर चार्ट में दर नहीं मिली; उनकी पुरानी दर रखी गई।",
+  "js": false
+ },
+ {
+  "mr": "एकूण ग्राहक",
+  "en": "Total customers",
+  "hi": "कुल ग्राहक",
+  "js": false
+ },
+ {
+  "mr": "कृपया किमान एक ग्राहक निवडा.",
+  "en": "Please select at least one customer.",
+  "hi": "कृपया कम से कम एक ग्राहक चुनें।",
+  "js": true
+ },
+ {
+  "mr": "कृपया गाय किंवा म्हैस दर भरा.",
+  "en": "Please enter a cow or buffalo rate.",
+  "hi": "कृपया गाय या भैंस की दर भरें।",
+  "js": false
+ },
+ {
+  "mr": "ग्राहक निश्चित दर",
+  "en": "Customer fixed rate",
+  "hi": "ग्राहक निश्चित दर",
+  "js": false
+ },
+ {
+  "mr": "ग्राहक शोधा (नाव किंवा कोड)",
+  "en": "Search customer (name or code)",
+  "hi": "ग्राहक खोजें (नाम या कोड)",
+  "js": false
+ },
+ {
+  "mr": "ग्राहक सापडले नाहीत.",
+  "en": "No customers found.",
+  "hi": "कोई ग्राहक नहीं मिला।",
+  "js": false
+ },
+ {
+  "mr": "निवड रद्द करा",
+  "en": "Clear selection",
+  "hi": "चयन हटाएँ",
+  "js": false
+ },
+ {
+  "mr": "पहिल्या {limit} नोंदी दाखवल्या आहेत (एकूण {total}). सर्व नोंदींसाठी Excel डाउनलोड करा.",
+  "en": "Showing the first {limit} entries (of {total}). Download Excel for all entries.",
+  "hi": "पहली {limit} प्रविष्टियाँ दिखाई गई हैं (कुल {total})। सभी प्रविष्टियों के लिए Excel डाउनलोड करें।",
+  "js": false
+ },
+ {
+  "mr": "या कालावधीत दूध नोंदी नाहीत.",
+  "en": "No milk entries in this period.",
+  "hi": "इस अवधि में दूध की कोई प्रविष्टि नहीं है।",
+  "js": false
+ },
+ {
+  "mr": "चॅट साफ करा",
+  "en": "Clear chat",
+  "hi": "चैट साफ़ करें",
+  "js": false
+ },
+ {
+  "mr": "केवळ वाचणारा सहाय्यक",
+  "en": "Read-only assistant",
+  "hi": "केवल पढ़ने वाला सहायक",
+  "js": false
+ },
+ {
+  "mr": "सुचवलेले प्रश्न",
+  "en": "Suggested questions",
+  "hi": "सुझाए गए प्रश्न",
+  "js": false
+ },
+ {
+  "mr": "उपयोगी",
+  "en": "Helpful",
+  "hi": "उपयोगी",
+  "js": true
+ },
+ {
+  "mr": "उपयोगी नाही",
+  "en": "Not helpful",
+  "hi": "उपयोगी नहीं",
+  "js": true
+ },
+ {
+  "mr": "साफ करा",
+  "en": "Clear",
+  "hi": "साफ़ करें",
+  "js": true
+ },
+ {
+  "mr": "तारीख DD-MM-YYYY अशी टाका.",
+  "en": "Enter the date as DD-MM-YYYY.",
+  "hi": "तारीख DD-MM-YYYY के रूप में दर्ज करें।",
+  "js": true
+ },
+ {
+  "mr": "पासून तारीख भविष्यातील असू शकत नाही.",
+  "en": "From Date cannot be in the future.",
+  "hi": "प्रारंभ तारीख भविष्य की नहीं हो सकती।",
+  "js": true
+ },
+ {
+  "mr": "भविष्यातील तारीख चालणार नाही. कृपया आजची किंवा मागील तारीख निवडा.",
+  "en": "Future dates are not allowed. Please select today or a previous date.",
+  "hi": "भविष्य की तारीख की अनुमति नहीं है। कृपया आज की या पिछली तारीख चुनें।",
+  "js": true
+ },
+ {
+  "mr": "महिना",
+  "en": "Month",
+  "hi": "महीना",
+  "js": true
+ },
+ {
+  "mr": "पुढील महिना",
+  "en": "Next month",
+  "hi": "अगला महीना",
+  "js": true
+ },
+ {
+  "mr": "मागील महिना",
+  "en": "Previous month",
+  "hi": "पिछला महीना",
+  "js": true
+ },
+ {
+  "mr": "पर्यंत तारीख भविष्यातील असू शकत नाही.",
+  "en": "To Date cannot be in the future.",
+  "hi": "अंतिम तारीख भविष्य की नहीं हो सकती।",
+  "js": true
+ },
+ {
+  "mr": "पर्यंत तारीख ही पासून तारखेइतकी किंवा त्यानंतरची असावी.",
+  "en": "To Date must be greater than or equal to From Date.",
+  "hi": "अंतिम तारीख प्रारंभ तारीख के बराबर या उसके बाद की होनी चाहिए।",
+  "js": true
+ },
+ {
+  "mr": "आज",
+  "en": "Today",
+  "hi": "आज",
+  "js": true
+ },
+ {
+  "mr": "वर्ष",
+  "en": "Year",
+  "hi": "वर्ष",
+  "js": true
  }
 ]

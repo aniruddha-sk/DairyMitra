@@ -11,7 +11,7 @@
    ===================================================================== */
 "use strict";
 
-const VERSION = "2026.11.13-1";
+const VERSION = "2026.12.11-1";
 const SHELL_CACHE = "dp-shell-" + VERSION;
 const RUNTIME_CACHE = "dp-runtime-v1";
 const PAGE_CACHE_PREFIX = "dp-pages-";
